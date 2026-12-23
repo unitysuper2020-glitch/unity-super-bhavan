@@ -67,8 +67,8 @@
       <div class="p-4 border-t border-slate-100 bg-slate-50/70 space-y-2.5">
         <div class="flex items-center justify-between text-[11px]">
           <span class="text-slate-500 font-medium">Storage Mode</span>
-          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/70">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Local + Ready
+          <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold border border-amber-200/70">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Connecting...
           </span>
         </div>
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200/80">
@@ -652,6 +652,70 @@
   <!-- Toast -->
   <div id="toast" class="hidden fixed top-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
 
+  <!-- Firebase Cloud Sync Module -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAgZX_CQg1FROv5hL6YLWNjEVAW77Z3q-k",
+      authDomain: "unity-super-bhavan.firebaseapp.com",
+      projectId: "unity-super-bhavan",
+      storageBucket: "unity-super-bhavan.firebasestorage.app",
+      messagingSenderId: "866487349202",
+      appId: "1:866487349202:web:55791765bd2867c668e20b"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const docRef = doc(db, "unity_super_bhavan", "ledger_state");
+
+      window._fbSaveState = async function(data) {
+        try {
+          await setDoc(docRef, {
+            payload: JSON.stringify(data),
+            updatedAt: new Date().toISOString()
+          });
+          setCloudBadge(true, "Cloud Synced");
+        } catch (err) {
+          console.error("Firestore save error:", err);
+          setCloudBadge(false, "Sync Error (Local)");
+        }
+      };
+
+      function setCloudBadge(ok, text) {
+        const el = document.getElementById("cloud-status-badge");
+        if (!el) return;
+        el.className = ok
+          ? "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/70"
+          : "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-semibold border border-rose-200/70";
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${ok ? "bg-emerald-500" : "bg-rose-500"}"></span> ${text}`;
+      }
+
+      // Real-time listener: syncs cloud changes across all devices automatically
+      onSnapshot(docRef, (snap) => {
+        if (snap.exists() && snap.data().payload) {
+          try {
+            const remote = JSON.parse(snap.data().payload);
+            if (window._applyRemoteState) window._applyRemoteState(remote);
+            setCloudBadge(true, "Cloud Synced");
+          } catch (e) {
+            console.error("Parse remote state error:", e);
+          }
+        } else {
+          // First-time seed to Firestore if empty
+          if (window._getLocalState) window._fbSaveState(window._getLocalState());
+        }
+      }, (err) => {
+        console.error("Firestore listener error:", err);
+        setCloudBadge(false, "Local Only");
+      });
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
+  </script>
+
   <script>
     const STORAGE_KEY = 'unity_super_bhavan_v1';
     const SESSION_KEY = 'usb_session_user';
@@ -746,7 +810,17 @@
 
     function saveState(s = state) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      if (window._fbSaveState) window._fbSaveState(s);
     }
+
+    window._getLocalState = () => state;
+    window._applyRemoteState = (remote) => {
+      if (!remote || typeof remote !== 'object') return;
+      state = remote;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      initMonthSelector();
+      renderAll();
+    };
 
     function showToast(msg) {
       const el = document.getElementById('toast');
