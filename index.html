@@ -48,7 +48,7 @@
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Dashboard</span>
         </button>
         <button data-tab="units" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
-          <i data-lucide="door-open" class="w-4 h-4"></i><span>Flats & Units (87+)</span>
+          <i data-lucide="door-open" class="w-4 h-4"></i><span>Flats &amp; Units (87+)</span>
         </button>
         <button data-tab="collections" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
           <i data-lucide="arrow-down-circle" class="w-4 h-4"></i><span>Money Collection</span>
@@ -57,10 +57,10 @@
           <i data-lucide="arrow-up-circle" class="w-4 h-4"></i><span>Money Expenses</span>
         </button>
         <button data-tab="sms" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
-          <i data-lucide="message-square-code" class="w-4 h-4"></i><span>SMS Input & Alerts</span>
+          <i data-lucide="message-square-code" class="w-4 h-4"></i><span>SMS Input &amp; Alerts</span>
         </button>
         <button id="nav-users-btn" data-tab="users" class="nav-btn hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
-          <i data-lucide="shield-user" class="w-4 h-4"></i><span>Building & Users</span>
+          <i data-lucide="shield-user" class="w-4 h-4"></i><span>Building &amp; Users</span>
         </button>
       </nav>
 
@@ -108,13 +108,11 @@
             <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Unity Super Bhavan — collections, expenses, and dues overview.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <select id="global-month-filter" onchange="renderAll()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
-              <!-- Populated dynamically -->
-            </select>
-            <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+            <select id="global-month-filter" onchange="renderAll()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50"></select>
+            <button type="button" onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
               <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
             </button>
-            <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+            <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
               <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print
             </button>
           </div>
@@ -129,7 +127,7 @@
                 <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></span>
               </div>
               <p id="kpi-collected" class="text-2xl font-bold text-slate-900">৳0</p>
-              <p id="kpi-collected-sub" class="text-xs text-slate-500 mt-1">Selected month</p>
+              <p class="text-xs text-slate-500 mt-1">Selected month</p>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
               <div class="flex items-center justify-between mb-2">
@@ -137,7 +135,7 @@
                 <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="receipt" class="w-4 h-4"></i></span>
               </div>
               <p id="kpi-expenses" class="text-2xl font-bold text-slate-900">৳0</p>
-              <p id="kpi-expenses-sub" class="text-xs text-slate-500 mt-1">Selected month</p>
+              <p class="text-xs text-slate-500 mt-1">Selected month</p>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
               <div class="flex items-center justify-between mb-2">
@@ -153,7 +151,7 @@
                 <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="percent" class="w-4 h-4"></i></span>
               </div>
               <p id="kpi-rate" class="text-2xl font-bold text-slate-900">0%</p>
-              <p id="kpi-pending-flats" class="text-xs text-slate-500 mt-1">0 flats pending</p>
+              <p id="kpi-pending-flats" class="text-xs text-slate-500 mt-1">0 units pending</p>
             </div>
           </div>
 
@@ -218,7 +216,7 @@
                   <option value="Vacant">Vacant</option>
                 </select>
               </div>
-              <button onclick="openAddUnitModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+              <button type="button" onclick="openAddUnitModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
                 <i data-lucide="plus" class="w-4 h-4"></i> Add Flat / Unit
               </button>
             </div>
@@ -255,27 +253,28 @@
         <section id="tab-collections" class="tab-panel hidden space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <form id="collection-form" class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-              <h3 class="font-bold text-slate-900 text-base">Record Money Collection</h3>
+              <div class="flex items-center justify-between">
+                <h3 id="col-form-title" class="font-bold text-slate-900 text-base">Record Money Collection</h3>
+                <button type="button" id="col-cancel-edit" onclick="resetCollectionForm()" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">Cancel</button>
+              </div>
+              <input type="hidden" id="col-edit-id" />
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Flat / Shop / ATM Unit</label>
                 <select id="col-unit" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50"></select>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Collection Date</label>
+                  <input type="date" id="col-date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+                </div>
+                <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Billing Month</label>
                   <input type="month" id="col-month" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
-                  <select id="col-category" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50">
-                    <option value="Monthly Service Charge">1. Monthly Service Charge</option>
-                    <option value="Car Parking Rent">2. Car Parking Rent</option>
-                    <option value="Motorbike Parking Rent">3. Motorbike Parking Rent</option>
-                    <option value="Shop Rent">4. Shop Rent</option>
-                    <option value="ATM Position Rent">5. ATM Position Rent</option>
-                    <option value="Electricity Bill">6. Electricity Bill</option>
-                  </select>
-                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                <select id="col-category" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50"></select>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -306,7 +305,7 @@
                 </div>
               </div>
               <input type="text" id="col-notes" placeholder="Notes (optional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Save Collection</button>
+              <button type="submit" id="col-submit-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Save Collection</button>
             </form>
 
             <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
@@ -318,7 +317,7 @@
                 <table class="w-full text-left text-xs">
                   <thead class="bg-slate-50 text-slate-500 uppercase font-semibold">
                     <tr>
-                      <th class="px-4 py-3">Month</th>
+                      <th class="px-4 py-3">Date / Month</th>
                       <th class="px-4 py-3">Unit</th>
                       <th class="px-4 py-3">Category</th>
                       <th class="px-4 py-3">Mode / Receipt</th>
@@ -337,23 +336,14 @@
         <section id="tab-expenses" class="tab-panel hidden space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <form id="expense-form" class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-              <h3 class="font-bold text-slate-900 text-base">Record Building Expense</h3>
+              <div class="flex items-center justify-between">
+                <h3 id="exp-form-title" class="font-bold text-slate-900 text-base">Record Building Expense</h3>
+                <button type="button" id="exp-cancel-edit" onclick="resetExpenseForm()" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">Cancel</button>
+              </div>
+              <input type="hidden" id="exp-edit-id" />
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Expense Category</label>
-                <select id="exp-category" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50">
-                  <option value="Security Guards">1. Security Guards</option>
-                  <option value="Managers">2. Managers</option>
-                  <option value="Cleaners">3. Cleaners</option>
-                  <option value="Dish Cable Rent">4. Dish Cable Rent</option>
-                  <option value="Electricity Bill Payment">5. Electricity Bill Payment</option>
-                  <option value="WASA Bill Payment">6. WASA Bill Payment</option>
-                  <option value="Gas Bill Payment">7. Gas Bill Payment</option>
-                  <option value="Lift Maintenance/Servicing">8. Lift Maintenance / Servicing</option>
-                  <option value="Generator Maintenance/Servicing">9. Generator Maintenance / Servicing</option>
-                  <option value="Substation Maintenance/Servicing">10. Substation Maintenance / Servicing</option>
-                  <option value="Water Pump">11. Water Pump</option>
-                  <option value="Fittings & Misc Expenses">12. Fittings & Misc Expenses</option>
-                </select>
+                <select id="exp-category" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50"></select>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -390,7 +380,7 @@
                   <input type="text" id="exp-notes" placeholder="Details" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
                 </div>
               </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Save Expense</button>
+              <button type="submit" id="exp-submit-btn" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Save Expense</button>
             </form>
 
             <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
@@ -429,7 +419,7 @@
 
               <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="setSmsSample('COL A01 SVC 3500 CAR 1500 BIKE 500 BKASH')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-mono text-slate-700">Flat Collection</button>
-                <button type="button" onclick="setSmsSample('COL SHOP1 SHOP 12000 BANK')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-mono text-slate-700">Shop Rent</button>
+                <button type="button" onclick="setSmsSample('COL SHOP1 SHOP 18000 BANK')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-mono text-slate-700">Shop Rent</button>
                 <button type="button" onclick="setSmsSample('EXP GUARD 45000 CASH')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-mono text-slate-700">Guard Expense</button>
                 <button type="button" onclick="setSmsSample('EXP LIFT 18500 BANK')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-mono text-slate-700">Lift Servicing</button>
               </div>
@@ -459,17 +449,40 @@
         <!-- TAB 6: BUILDING NAME, USERS & BACKUP -->
         <section id="tab-users" class="tab-panel hidden space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Admin Category Manager -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+              <h3 class="font-bold text-slate-900 text-base">Manage Collection &amp; Expense Categories (Admin Only)</h3>
+              <form id="category-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="cat-type" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 font-semibold">
+                  <option value="collection">Collection Category</option>
+                  <option value="expense">Expense Category</option>
+                </select>
+                <input type="text" id="cat-name" required placeholder="e.g., Festival Bonus / Lift Fund" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+                <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Add Category</button>
+              </form>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <p class="text-[11px] font-bold text-emerald-700 uppercase mb-2">Collection Categories</p>
+                  <div id="collection-cats-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <p class="text-[11px] font-bold text-rose-700 uppercase mb-2">Expense Categories</p>
+                  <div id="expense-cats-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+            </div>
+
             <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-              <h3 class="font-bold text-slate-900 text-base">Building Settings & Backup</h3>
+              <h3 class="font-bold text-slate-900 text-base">Building Settings &amp; Backup</h3>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Building Name</label>
                 <div class="flex gap-2">
                   <input type="text" id="setting-building-name" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold" />
-                  <button onclick="saveBuildingName()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Save</button>
+                  <button type="button" onclick="saveBuildingName()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Save</button>
                 </div>
               </div>
               <div class="flex flex-wrap gap-2 pt-2">
-                <button onclick="exportJSON()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold">Export JSON Backup</button>
+                <button type="button" onclick="exportJSON()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold">Export JSON Backup</button>
                 <label class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold cursor-pointer">
                   Import JSON <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
                 </label>
@@ -530,7 +543,7 @@
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="unit-modal-title" class="font-bold text-slate-900">Add Flat / Unit</h3>
-        <button onclick="closeUnitModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeUnitModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="unit-form" class="space-y-3">
         <input type="hidden" id="unit-edit-code" />
@@ -541,7 +554,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Floor</label>
-            <input type="text" id="unit-floor" required placeholder="1st / Ground" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            <input type="text" id="unit-floor" required placeholder="Floor 1 / Ground" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Type</label>
@@ -597,7 +610,7 @@
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-slate-900 text-base">Update Password — <span id="pwd-target-user" class="text-emerald-700"></span></h3>
-        <button onclick="closePasswordModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closePasswordModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="password-form" class="space-y-3">
         <input type="hidden" id="pwd-username" />
@@ -632,7 +645,7 @@
         <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="building-2" class="w-5 h-5"></i></div>
         <div>
           <h3 id="auth-building-title" class="font-bold text-slate-900 text-lg">Unity Super Bhavan</h3>
-          <p class="text-xs text-slate-500">Sign in to manage maintenance & ledgers</p>
+          <p class="text-xs text-slate-500">Sign in to manage maintenance &amp; ledgers</p>
         </div>
       </div>
       <form id="auth-form" class="space-y-3">
@@ -655,7 +668,7 @@
   <!-- Firebase Cloud Sync Module -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAgZX_CQg1FROv5hL6YLWNjEVAW77Z3q-k",
@@ -693,7 +706,6 @@
         el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${ok ? "bg-emerald-500" : "bg-rose-500"}"></span> ${text}`;
       }
 
-      // Real-time listener: syncs cloud changes across all devices automatically
       onSnapshot(docRef, (snap) => {
         if (snap.exists() && snap.data().payload) {
           try {
@@ -704,7 +716,6 @@
             console.error("Parse remote state error:", e);
           }
         } else {
-          // First-time seed to Firestore if empty
           if (window._getLocalState) window._fbSaveState(window._getLocalState());
         }
       }, (err) => {
@@ -720,6 +731,30 @@
     const STORAGE_KEY = 'unity_super_bhavan_v1';
     const SESSION_KEY = 'usb_session_user';
     const CURR_FMT = (n) => '৳' + (Number(n) || 0).toLocaleString('en-BD', { maximumFractionDigits: 0 });
+
+    const DEFAULT_COLLECTION_CATEGORIES = [
+      'Monthly Service Charge',
+      'Car Parking Rent',
+      'Motorbike Parking Rent',
+      'Shop Rent',
+      'ATM Position Rent',
+      'Electricity Bill'
+    ];
+
+    const DEFAULT_EXPENSE_CATEGORIES = [
+      'Security Guards',
+      'Managers',
+      'Cleaners',
+      'Dish Cable Rent',
+      'Electricity Bill Payment',
+      'WASA Bill Payment',
+      'Gas Bill Payment',
+      'Lift Maintenance/Servicing',
+      'Generator Maintenance/Servicing',
+      'Substation Maintenance/Servicing',
+      'Water Pump',
+      'Fittings & Misc Expenses'
+    ];
 
     function generateDefaultUnits() {
       const units = [];
@@ -755,7 +790,6 @@
           commercialRent: 0
         });
       }
-      // Shops Location & ATM Location
       units.push(
         { code: 'SHOP1', floor: 'Ground (Shops Location)', type: 'Shop', resident: 'Unity Mart', occupancy: 'Tenant', phone: '', serviceCharge: 0, parkingRent: 0, commercialRent: 18000 },
         { code: 'SHOP2', floor: 'Ground (Shops Location)', type: 'Shop', resident: 'Pharmacy Corner', occupancy: 'Tenant', phone: '', serviceCharge: 0, parkingRent: 0, commercialRent: 15000 },
@@ -775,10 +809,10 @@
         buildingName: 'Unity Super Bhavan',
         units: generateDefaultUnits(),
         collections: [
-          { id: 'c1', month: ym, unitCode: 'A01', category: 'Monthly Service Charge', amount: 3500, mode: 'bKash/Nagad', receipt: 'RCP-101', status: 'Paid', notes: 'Initial sample' },
-          { id: 'c2', month: ym, unitCode: 'A01', category: 'Car Parking Rent', amount: 1500, mode: 'bKash/Nagad', receipt: 'RCP-101', status: 'Paid', notes: '' },
-          { id: 'c3', month: ym, unitCode: 'SHOP1', category: 'Shop Rent', amount: 18000, mode: 'Bank', receipt: 'RCP-102', status: 'Paid', notes: 'Shops Location' },
-          { id: 'c4', month: ym, unitCode: 'ATM1', category: 'ATM Position Rent', amount: 25000, mode: 'Bank', receipt: 'RCP-103', status: 'Paid', notes: 'ATM Location' }
+          { id: 'c1', date: `${ym}-02`, month: ym, unitCode: 'A01', category: 'Monthly Service Charge', amount: 3500, mode: 'bKash/Nagad', receipt: 'RCP-101', status: 'Paid', notes: 'Initial sample' },
+          { id: 'c2', date: `${ym}-02`, month: ym, unitCode: 'A01', category: 'Car Parking Rent', amount: 1500, mode: 'bKash/Nagad', receipt: 'RCP-101', status: 'Paid', notes: '' },
+          { id: 'c3', date: `${ym}-03`, month: ym, unitCode: 'SHOP1', category: 'Shop Rent', amount: 18000, mode: 'Bank', receipt: 'RCP-102', status: 'Paid', notes: 'Shops Location' },
+          { id: 'c4', date: `${ym}-04`, month: ym, unitCode: 'ATM1', category: 'ATM Position Rent', amount: 25000, mode: 'Bank', receipt: 'RCP-103', status: 'Paid', notes: 'ATM Location' }
         ],
         expenses: [
           { id: 'e1', date: `${ym}-05`, category: 'Security Guards', amount: 45000, vendor: 'Protector BD', mode: 'Cash', voucher: 'VCH-01', notes: '4 guards' },
@@ -786,6 +820,8 @@
           { id: 'e3', date: `${ym}-07`, category: 'Cleaners', amount: 18000, vendor: 'CleanTeam', mode: 'Cash', voucher: 'VCH-03', notes: 'Daily sweep' },
           { id: 'e4', date: `${ym}-10`, category: 'Lift Maintenance/Servicing', amount: 18500, vendor: 'Sigma Lift', mode: 'Bank', voucher: 'VCH-04', notes: 'Monthly check' }
         ],
+        collectionCategories: [...DEFAULT_COLLECTION_CATEGORIES],
+        expenseCategories: [...DEFAULT_EXPENSE_CATEGORIES],
         users: [
           { username: 'admin', password: 'unity123', role: 'Admin' },
           { username: 'manager', password: 'unity123', role: 'Manager' },
@@ -801,7 +837,12 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.collectionCategories)) parsed.collectionCategories = [...DEFAULT_COLLECTION_CATEGORIES];
+          if (!Array.isArray(parsed.expenseCategories)) parsed.expenseCategories = [...DEFAULT_EXPENSE_CATEGORIES];
+          return parsed;
+        }
       } catch (e) {}
       const s = seedState();
       saveState(s);
@@ -817,6 +858,8 @@
     window._applyRemoteState = (remote) => {
       if (!remote || typeof remote !== 'object') return;
       state = remote;
+      if (!Array.isArray(state.collectionCategories)) state.collectionCategories = [...DEFAULT_COLLECTION_CATEGORIES];
+      if (!Array.isArray(state.expenseCategories)) state.expenseCategories = [...DEFAULT_EXPENSE_CATEGORIES];
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       initMonthSelector();
       renderAll();
@@ -869,7 +912,7 @@
       collections: ['Money Collection', 'Service charge, parking, shop rent, ATM rent, and electricity bill.'],
       expenses: ['Money Expenses', 'Guards, managers, cleaners, utilities, lifts, generator, substation, pump.'],
       sms: ['SMS Input & Alerts', 'Parse SMS updates directly into the ledger or generate resident notices.'],
-      users: ['Building & Users', 'Edit building name, manage users, and export/import JSON backups.']
+      users: ['Building & Users', 'Edit building name, manage categories & users, and export/import JSON backups.']
     };
 
     function switchTab(tab) {
@@ -964,17 +1007,51 @@
     });
 
     window.deleteUnit = function(code) {
+      if (sessionUser?.role !== 'Admin') return showToast('Only Admin can delete units');
       state.units = state.units.filter(u => u.code !== code);
       saveState();
       renderAll();
       showToast(`Deleted ${code}`);
     };
 
-    // Collections & Expenses
+    // Collections CRUD (Admin-Only Edit & Delete)
+    window.resetCollectionForm = () => {
+      document.getElementById('collection-form').reset();
+      document.getElementById('col-edit-id').value = '';
+      document.getElementById('col-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('col-month').value = document.getElementById('global-month-filter').value;
+      document.getElementById('col-form-title').textContent = 'Record Money Collection';
+      document.getElementById('col-submit-btn').textContent = 'Save Collection';
+      document.getElementById('col-cancel-edit').classList.add('hidden');
+    };
+
+    window.editCollection = (id) => {
+      if (sessionUser?.role !== 'Admin') return showToast('Only Admin can edit collections');
+      const c = state.collections.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('col-edit-id').value = c.id;
+      document.getElementById('col-date').value = c.date || `${c.month}-01`;
+      document.getElementById('col-month').value = c.month;
+      document.getElementById('col-unit').value = c.unitCode;
+      document.getElementById('col-category').value = c.category;
+      document.getElementById('col-amount').value = c.amount;
+      document.getElementById('col-mode').value = c.mode;
+      document.getElementById('col-receipt').value = c.receipt === '-' ? '' : (c.receipt || '');
+      document.getElementById('col-status').value = c.status || 'Paid';
+      document.getElementById('col-notes').value = c.notes || '';
+      document.getElementById('col-form-title').textContent = 'Edit Collection';
+      document.getElementById('col-submit-btn').textContent = 'Update Collection';
+      document.getElementById('col-cancel-edit').classList.remove('hidden');
+      switchTab('collections');
+    };
+
     document.getElementById('collection-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      state.collections.unshift({
-        id: 'c-' + Date.now(),
+      const editId = document.getElementById('col-edit-id').value;
+      if (editId && sessionUser?.role !== 'Admin') return showToast('Only Admin can edit collections');
+      const payload = {
+        id: editId || 'c-' + Date.now(),
+        date: document.getElementById('col-date').value || new Date().toISOString().split('T')[0],
         month: document.getElementById('col-month').value,
         unitCode: document.getElementById('col-unit').value,
         category: document.getElementById('col-category').value,
@@ -983,24 +1060,62 @@
         receipt: document.getElementById('col-receipt').value.trim() || '-',
         status: document.getElementById('col-status').value,
         notes: document.getElementById('col-notes').value.trim()
-      });
+      };
+      if (editId) {
+        const idx = state.collections.findIndex(x => x.id === editId);
+        if (idx >= 0) state.collections[idx] = payload;
+        showToast('Collection updated');
+      } else {
+        state.collections.unshift(payload);
+        showToast('Collection recorded');
+      }
       saveState();
-      e.target.reset();
-      document.getElementById('col-month').value = document.getElementById('global-month-filter').value;
+      resetCollectionForm();
       renderAll();
-      showToast('Collection recorded');
     });
 
     window.deleteCollection = (id) => {
+      if (sessionUser?.role !== 'Admin') return showToast('Only Admin can delete collections');
       state.collections = state.collections.filter(c => c.id !== id);
       saveState();
       renderAll();
+      showToast('Collection deleted');
+    };
+
+    // Expenses CRUD (Admin-Only Edit & Delete)
+    window.resetExpenseForm = () => {
+      document.getElementById('expense-form').reset();
+      document.getElementById('exp-edit-id').value = '';
+      document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('exp-form-title').textContent = 'Record Building Expense';
+      document.getElementById('exp-submit-btn').textContent = 'Save Expense';
+      document.getElementById('exp-cancel-edit').classList.add('hidden');
+    };
+
+    window.editExpense = (id) => {
+      if (sessionUser?.role !== 'Admin') return showToast('Only Admin can edit expenses');
+      const x = state.expenses.find(e => e.id === id);
+      if (!x) return;
+      document.getElementById('exp-edit-id').value = x.id;
+      document.getElementById('exp-date').value = x.date;
+      document.getElementById('exp-category').value = x.category;
+      document.getElementById('exp-amount').value = x.amount;
+      document.getElementById('exp-vendor').value = x.vendor === '-' ? '' : (x.vendor || '');
+      document.getElementById('exp-mode').value = x.mode;
+      document.getElementById('exp-voucher').value = x.voucher === '-' ? '' : (x.voucher || '');
+      document.getElementById('exp-notes').value = x.notes || '';
+      document.getElementById('exp-form-title').textContent = 'Edit Expense';
+      document.getElementById('exp-submit-btn').textContent = 'Update Expense';
+      document.getElementById('exp-cancel-edit').classList.remove('hidden');
+      switchTab('expenses');
     };
 
     document.getElementById('expense-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      state.expenses.unshift({
-        id: 'e-' + Date.now(),
+      const editId = document.getElementById('exp-edit-id').value;
+      if (editId && sessionUser?.role !== 'Admin') return showToast('Only Admin can edit expenses');
+      const payload = {
+        id: editId || 'e-' + Date.now(),
         date: document.getElementById('exp-date').value,
         category: document.getElementById('exp-category').value,
         amount: Number(document.getElementById('exp-amount').value) || 0,
@@ -1008,18 +1123,158 @@
         mode: document.getElementById('exp-mode').value,
         voucher: document.getElementById('exp-voucher').value.trim() || '-',
         notes: document.getElementById('exp-notes').value.trim()
-      });
+      };
+      if (editId) {
+        const idx = state.expenses.findIndex(x => x.id === editId);
+        if (idx >= 0) state.expenses[idx] = payload;
+        showToast('Expense updated');
+      } else {
+        state.expenses.unshift(payload);
+        showToast('Expense recorded');
+      }
       saveState();
-      e.target.reset();
-      document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+      resetExpenseForm();
       renderAll();
-      showToast('Expense recorded');
     });
 
     window.deleteExpense = (id) => {
+      if (sessionUser?.role !== 'Admin') return showToast('Only Admin can delete expenses');
       state.expenses = state.expenses.filter(x => x.id !== id);
       saveState();
       renderAll();
+      showToast('Expense deleted');
+    };
+
+    // Export CSV / JSON & Import JSON
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 250);
+    }
+
+    window.exportCSV = () => {
+      try {
+        const ym = document.getElementById('global-month-filter').value || currentYM();
+        const monthCols = state.collections.filter(c => c.month === ym);
+        const monthExps = state.expenses.filter(e => (e.date || '').startsWith(ym));
+        const rows = [
+          ['Type', 'Date', 'Billing Month', 'Unit / Vendor', 'Category', 'Mode', 'Receipt / Voucher', 'Status', 'Notes', 'Amount (BDT)']
+        ];
+        monthCols.forEach(c => {
+          rows.push(['Collection', c.date || '-', c.month, c.unitCode, c.category, c.mode, c.receipt || '', c.status || 'Paid', c.notes || '', c.amount]);
+        });
+        monthExps.forEach(e => {
+          rows.push(['Expense', e.date, (e.date || '').slice(0, 7), e.vendor || '', e.category, e.mode, e.voucher || '', 'Paid', e.notes || '', -Math.abs(Number(e.amount) || 0)]);
+        });
+        const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        triggerFileDownload(blob, `unity-super-bhavan-report-${ym}.csv`);
+        showToast(`CSV report downloaded for ${ym}`);
+      } catch (err) {
+        console.error('CSV export error:', err);
+        showToast('Could not download CSV report');
+      }
+    };
+
+    window.exportJSON = () => {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8;' });
+        triggerFileDownload(blob, `unity-super-bhavan-backup-${new Date().toISOString().split('T')[0]}.json`);
+        showToast('JSON Backup exported');
+      } catch (err) {
+        console.error('JSON export error:', err);
+        showToast('Could not export JSON backup');
+      }
+    };
+
+    window.importJSON = (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+          state = parsed;
+          if (!Array.isArray(state.collectionCategories)) state.collectionCategories = [...DEFAULT_COLLECTION_CATEGORIES];
+          if (!Array.isArray(state.expenseCategories)) state.expenseCategories = [...DEFAULT_EXPENSE_CATEGORIES];
+          saveState(state);
+          initMonthSelector();
+          renderAll();
+          showToast('JSON Backup restored!');
+        } catch (err) {
+          showToast('Invalid backup file');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    };
+
+    // Category Manager (Admin Only)
+    function renderCategoryDropdownsAndManager() {
+      const colCats = state.collectionCategories || DEFAULT_COLLECTION_CATEGORIES;
+      const expCats = state.expenseCategories || DEFAULT_EXPENSE_CATEGORIES;
+
+      const colSel = document.getElementById('col-category');
+      const expSel = document.getElementById('exp-category');
+      const prevCol = colSel?.value, prevExp = expSel?.value;
+      if (colSel) {
+        colSel.innerHTML = colCats.map(c => `<option value="${c}">${c}</option>`).join('');
+        if (prevCol && colCats.includes(prevCol)) colSel.value = prevCol;
+      }
+      if (expSel) {
+        expSel.innerHTML = expCats.map(c => `<option value="${c}">${c}</option>`).join('');
+        if (prevExp && expCats.includes(prevExp)) expSel.value = prevExp;
+      }
+
+      const colList = document.getElementById('collection-cats-list');
+      const expList = document.getElementById('expense-cats-list');
+      if (colList) {
+        colList.innerHTML = colCats.map((c, i) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-[11px] font-medium text-slate-700">
+            ${c} <button type="button" onclick="deleteCategory('collection', ${i})" class="text-slate-400 hover:text-rose-600 font-bold">&times;</button>
+          </span>`).join('');
+      }
+      if (expList) {
+        expList.innerHTML = expCats.map((c, i) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-rose-200 text-[11px] font-medium text-slate-700">
+            ${c} <button type="button" onclick="deleteCategory('expense', ${i})" class="text-slate-400 hover:text-rose-600 font-bold">&times;</button>
+          </span>`).join('');
+      }
+    }
+
+    document.getElementById('category-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (sessionUser?.role !== 'Admin') return showToast('Only Admin can add categories');
+      const type = document.getElementById('cat-type').value;
+      const name = document.getElementById('cat-name').value.trim();
+      if (!name) return;
+      const key = type === 'collection' ? 'collectionCategories' : 'expenseCategories';
+      if (!Array.isArray(state[key])) state[key] = [];
+      if (state[key].some(c => c.toLowerCase() === name.toLowerCase())) return showToast('Category already exists');
+      state[key].push(name);
+      saveState();
+      e.target.reset();
+      renderCategoryDropdownsAndManager();
+      showToast(`Added ${type} category: ${name}`);
+    });
+
+    window.deleteCategory = (type, index) => {
+      if (sessionUser?.role !== 'Admin') return showToast('Only Admin can remove categories');
+      const key = type === 'collection' ? 'collectionCategories' : 'expenseCategories';
+      if (!Array.isArray(state[key]) || state[key].length <= 1) return showToast('Keep at least one category');
+      state[key].splice(index, 1);
+      saveState();
+      renderCategoryDropdownsAndManager();
+      showToast('Category removed');
     };
 
     // SMS Parser
@@ -1048,6 +1303,7 @@
       if (tokens.length < 3) return [];
       const kind = tokens[0];
       const month = document.getElementById('global-month-filter').value || currentYM();
+      const today = new Date().toISOString().split('T')[0];
       const modes = ['CASH', 'BKASH', 'NAGAD', 'BANK', 'CHEQUE'];
       const modeToken = tokens.find(t => modes.includes(t)) || 'CASH';
       const mode = modeToken === 'BKASH' || modeToken === 'NAGAD' ? 'bKash/Nagad' : modeToken[0] + modeToken.slice(1).toLowerCase();
@@ -1058,7 +1314,7 @@
         for (let i = 2; i < tokens.length - 1; i += 2) {
           const cat = CAT_MAP[tokens[i]];
           const amt = Number(tokens[i + 1]);
-          if (cat && amt > 0) entries.push({ type: 'COL', month, unitCode, category: cat, amount: amt, mode });
+          if (cat && amt > 0) entries.push({ type: 'COL', date: today, month, unitCode, category: cat, amount: amt, mode });
         }
         return entries;
       }
@@ -1094,7 +1350,7 @@
       if (!parsed.length) return showToast('Invalid SMS format');
       parsed.forEach(p => {
         if (p.type === 'COL') {
-          state.collections.unshift({ id: 'sms-' + Date.now() + Math.random(), month: p.month, unitCode: p.unitCode, category: p.category, amount: p.amount, mode: p.mode, receipt: 'SMS', status: 'Paid', notes: 'Via SMS' });
+          state.collections.unshift({ id: 'sms-' + Date.now() + Math.random(), date: p.date, month: p.month, unitCode: p.unitCode, category: p.category, amount: p.amount, mode: p.mode, receipt: 'SMS', status: 'Paid', notes: 'Via SMS' });
         } else {
           state.expenses.unshift({ id: 'sms-' + Date.now() + Math.random(), date: p.date, category: p.category, amount: p.amount, vendor: 'SMS Entry', mode: p.mode, voucher: 'SMS', notes: 'Via SMS' });
         }
@@ -1137,9 +1393,7 @@
 
     document.getElementById('user-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (sessionUser?.role !== 'Admin') {
-        return showToast('Only Admin can add users');
-      }
+      if (sessionUser?.role !== 'Admin') return showToast('Only Admin can add users');
       const u = document.getElementById('usr-name').value.trim().toLowerCase();
       const p = document.getElementById('usr-pass').value;
       const r = document.getElementById('usr-role').value;
@@ -1170,20 +1424,16 @@
       if (!target) return showToast('Sign in first to change password');
       const isAdmin = sessionUser?.role === 'Admin';
       const isSelf = sessionUser?.username === target;
-
       document.getElementById('pwd-form').reset();
       document.getElementById('pwd-error').classList.add('hidden');
       document.getElementById('pwd-username').value = target;
       document.getElementById('pwd-target-user').textContent = target;
-      // Admins can reset any user's password directly; non-admins must verify current password
       document.getElementById('pwd-current-wrap').classList.toggle('hidden', isAdmin && !isSelf);
       document.getElementById('password-modal').classList.remove('hidden');
       lucide.createIcons();
     };
 
-    window.closePasswordModal = () => {
-      document.getElementById('password-modal').classList.add('hidden');
-    };
+    window.closePasswordModal = () => document.getElementById('password-modal').classList.add('hidden');
 
     let adminPasswordVisible = false;
     window.toggleAdminPasswordPeek = () => {
@@ -1242,7 +1492,6 @@
 
       const user = state.users.find(x => x.username === target);
       if (!user) return;
-
       const isAdmin = sessionUser?.role === 'Admin';
       const isSelf = sessionUser?.username === target;
       if (!(isAdmin && !isSelf) && user.password !== currentPwd) {
@@ -1255,7 +1504,6 @@
         errEl.classList.remove('hidden');
         return;
       }
-
       user.password = newPwd;
       saveState();
       closePasswordModal();
@@ -1271,8 +1519,8 @@
         <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
           <div><strong class="text-slate-900">${u.username}</strong> <span class="ml-1.5 px-2 py-0.5 rounded bg-slate-100 text-slate-600">${u.role}</span></div>
           <div class="flex items-center gap-3">
-            ${canChangePwd ? `<button onclick="openPasswordModal('${u.username}')" class="text-emerald-700 hover:underline font-medium">Change Password</button>` : ''}
-            ${canManageUsers && u.username !== 'admin' ? `<button onclick="deleteUser('${u.username}')" class="text-rose-600 hover:underline">Delete</button>` : ''}
+            ${canChangePwd ? `<button type="button" onclick="openPasswordModal('${u.username}')" class="text-emerald-700 hover:underline font-medium">Change Password</button>` : ''}
+            ${canManageUsers && u.username !== 'admin' ? `<button type="button" onclick="deleteUser('${u.username}')" class="text-rose-600 hover:underline">Delete</button>` : ''}
           </div>
         </div>
       `;
@@ -1280,20 +1528,24 @@
     }
 
     function renderCollectionsTable(list, total) {
+      const isAdmin = sessionUser?.role === 'Admin';
       document.getElementById('col-total-badge').textContent = CURR_FMT(total);
       document.getElementById('collections-tbody').innerHTML = list.length ? list.map(c => `
         <tr>
-          <td class="px-4 py-2.5 font-medium">${c.month}</td>
+          <td class="px-4 py-2.5"><div class="font-medium text-slate-800">${c.date || '-'}</div><div class="text-[10px] text-slate-400">${c.month}</div></td>
           <td class="px-4 py-2.5 font-bold text-slate-900">${c.unitCode}</td>
           <td class="px-4 py-2.5">${c.category}</td>
           <td class="px-4 py-2.5 text-slate-500">${c.mode} • ${c.receipt}</td>
           <td class="px-4 py-2.5 text-right font-bold text-emerald-700">${CURR_FMT(c.amount)}</td>
-          <td class="px-4 py-2.5 text-right"><button onclick="deleteCollection('${c.id}')" class="text-rose-600 hover:underline">Del</button></td>
+          <td class="px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
+            ${isAdmin ? `<button type="button" onclick="editCollection('${c.id}')" class="text-sky-600 hover:underline font-semibold">Edit</button><button type="button" onclick="deleteCollection('${c.id}')" class="text-rose-600 hover:underline font-semibold">Del</button>` : `<span class="text-slate-300 text-[10px]">Admin Only</span>`}
+          </td>
         </tr>
       `).join('') : `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">No collections for this month.</td></tr>`;
     }
 
     function renderExpensesTable(list, total) {
+      const isAdmin = sessionUser?.role === 'Admin';
       document.getElementById('exp-total-badge').textContent = CURR_FMT(total);
       document.getElementById('expenses-tbody').innerHTML = list.length ? list.map(e => `
         <tr>
@@ -1302,14 +1554,16 @@
           <td class="px-4 py-2.5 text-slate-500">${e.vendor} • ${e.voucher}</td>
           <td class="px-4 py-2.5">${e.mode}</td>
           <td class="px-4 py-2.5 text-right font-bold text-rose-700">${CURR_FMT(e.amount)}</td>
-          <td class="px-4 py-2.5 text-right"><button onclick="deleteExpense('${e.id}')" class="text-rose-600 hover:underline">Del</button></td>
+          <td class="px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
+            ${isAdmin ? `<button type="button" onclick="editExpense('${e.id}')" class="text-sky-600 hover:underline font-semibold">Edit</button><button type="button" onclick="deleteExpense('${e.id}')" class="text-rose-600 hover:underline font-semibold">Del</button>` : `<span class="text-slate-300 text-[10px]">Admin Only</span>`}
+          </td>
         </tr>
       `).join('') : `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">No expenses for this month.</td></tr>`;
     }
 
     function renderRecentDashboard(cols, exps) {
       const combined = [
-        ...cols.map(c => ({ date: c.month, type: 'IN', label: `${c.unitCode} — ${c.category}`, mode: c.mode, amount: c.amount })),
+        ...cols.map(c => ({ date: c.date || c.month, type: 'IN', label: `${c.unitCode} — ${c.category}`, mode: c.mode, amount: c.amount })),
         ...exps.map(e => ({ date: e.date, type: 'OUT', label: e.category, mode: e.mode, amount: e.amount }))
       ].slice(0, 10);
       document.getElementById('ledger-count-badge').textContent = `${cols.length + exps.length} entries`;
@@ -1363,6 +1617,7 @@
     }
 
     function renderUnits() {
+      const isAdmin = sessionUser?.role === 'Admin';
       const q = (document.getElementById('unit-search').value || '').trim().toLowerCase();
       const floor = document.getElementById('unit-floor-filter').value;
       const type = document.getElementById('unit-type-filter').value;
@@ -1400,9 +1655,9 @@
             <td class="px-4 py-2.5 text-right">${CURR_FMT(u.serviceCharge)}</td>
             <td class="px-4 py-2.5 text-right">${CURR_FMT((u.parkingRent || 0) + (u.commercialRent || 0))}</td>
             <td class="px-4 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full font-semibold ${badgeCls}">${status}</span></td>
-            <td class="px-4 py-2.5 text-right space-x-2">
-              <button onclick="openAddUnitModal('${u.code}')" class="text-emerald-700 hover:underline">Edit</button>
-              <button onclick="deleteUnit('${u.code}')" class="text-rose-600 hover:underline">Del</button>
+            <td class="px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
+              <button type="button" onclick="openAddUnitModal('${u.code}')" class="text-emerald-700 hover:underline">Edit</button>
+              ${isAdmin ? `<button type="button" onclick="deleteUnit('${u.code}')" class="text-rose-600 hover:underline">Del</button>` : ''}
             </td>
           </tr>
         `;
@@ -1448,7 +1703,6 @@
       const pendingCount = Math.max(0, state.units.length - paidUnits.size);
       document.getElementById('kpi-pending-flats').textContent = `${pendingCount} units pending`;
 
-      // Populate unit dropdowns
       const opts = state.units.map(u => `<option value="${u.code}">${u.code} — ${u.resident}</option>`).join('');
       document.getElementById('col-unit').innerHTML = opts;
       document.getElementById('sms-notice-unit').innerHTML = opts;
@@ -1458,6 +1712,7 @@
       renderExpensesTable(monthExps, expTotal);
       renderRecentDashboard(monthCols, monthExps);
       renderUsers();
+      renderCategoryDropdownsAndManager();
       renderAdminPasswordCard();
       renderSmsNotice();
       renderCharts();
@@ -1465,6 +1720,7 @@
     }
 
     // Boot
+    document.getElementById('col-date').value = new Date().toISOString().split('T')[0];
     document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
     initMonthSelector();
     renderAll();
