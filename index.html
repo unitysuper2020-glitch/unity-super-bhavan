@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body { font-family: 'Inter', sans-serif; }
@@ -120,7 +121,7 @@
 
         <!-- TAB 1: DASHBOARD -->
         <section id="tab-dashboard" class="tab-panel space-y-6">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-semibold text-slate-500 uppercase">Total Collected</span>
@@ -143,7 +144,23 @@
                 <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center"><i data-lucide="scale" class="w-4 h-4"></i></span>
               </div>
               <p id="kpi-balance" class="text-2xl font-bold text-emerald-700">৳0</p>
-              <p class="text-xs text-slate-500 mt-1">Reserve / Deficit</p>
+              <p class="text-xs text-slate-500 mt-1">Total Col − Expenses</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Svc Charge Net</span>
+                <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="calculator" class="w-4 h-4"></i></span>
+              </div>
+              <p id="kpi-svc-balance" class="text-2xl font-bold text-sky-700">৳0</p>
+              <p class="text-xs text-slate-500 mt-1">Service Charge − Expenses</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Parking &amp; Rent</span>
+                <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="car" class="w-4 h-4"></i></span>
+              </div>
+              <p id="kpi-parking-rent" class="text-2xl font-bold text-indigo-700">৳0</p>
+              <p class="text-xs text-slate-500 mt-1">Car, Bike &amp; All Rent</p>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
               <div class="flex items-center justify-between mb-2">
@@ -161,35 +178,51 @@
               <div class="relative h-64"><canvas id="chart-trend"></canvas></div>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-              <h3 class="font-bold text-slate-900 text-sm mb-4">Collection by Source</h3>
+              <h3 class="font-bold text-slate-900 text-sm mb-4">Monthly Collection by Source</h3>
               <div class="relative h-64"><canvas id="chart-income"></canvas></div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-              <h3 class="font-bold text-slate-900 text-sm mb-4">Expenses by Category</h3>
+              <h3 class="font-bold text-slate-900 text-sm mb-4">Yearly Collection by Source (<span id="chart-col-year-label"></span>)</h3>
+              <div class="relative h-64"><canvas id="chart-income-yearly"></canvas></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <h3 class="font-bold text-slate-900 text-sm mb-4">Collection Except Service Charge (Monthly vs Yearly)</h3>
+              <div class="relative h-64"><canvas id="chart-income-no-svc"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <h3 class="font-bold text-slate-900 text-sm mb-4">Monthly Expenses by Category</h3>
               <div class="relative h-64"><canvas id="chart-expense"></canvas></div>
             </div>
-            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-              <div class="p-4 sm:px-6 border-b border-slate-100 flex items-center justify-between">
-                <h3 class="font-bold text-slate-900 text-sm">Recent Ledger Activity</h3>
-                <span id="ledger-count-badge" class="text-xs text-slate-500">0 entries</span>
-              </div>
-              <div class="overflow-x-auto max-h-64">
-                <table class="w-full text-left text-xs">
-                  <thead class="bg-slate-50 text-slate-500 uppercase font-semibold sticky top-0">
-                    <tr>
-                      <th class="px-4 py-2.5">Date</th>
-                      <th class="px-4 py-2.5">Type</th>
-                      <th class="px-4 py-2.5">Unit / Head</th>
-                      <th class="px-4 py-2.5">Mode</th>
-                      <th class="px-4 py-2.5 text-right">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody id="dashboard-recent-tbody" class="divide-y divide-slate-100"></tbody>
-                </table>
-              </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <h3 class="font-bold text-slate-900 text-sm mb-4">Yearly Expenses by Category (<span id="chart-exp-year-label"></span>)</h3>
+              <div class="relative h-64"><canvas id="chart-expense-yearly"></canvas></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="p-4 sm:px-6 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="font-bold text-slate-900 text-sm">Recent Ledger Activity</h3>
+              <span id="ledger-count-badge" class="text-xs text-slate-500">0 entries</span>
+            </div>
+            <div class="overflow-x-auto max-h-64">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase font-semibold sticky top-0">
+                  <tr>
+                    <th class="px-4 py-2.5">Date</th>
+                    <th class="px-4 py-2.5">Type</th>
+                    <th class="px-4 py-2.5">Unit / Head</th>
+                    <th class="px-4 py-2.5">Mode</th>
+                    <th class="px-4 py-2.5 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-recent-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -951,6 +984,10 @@
 
     // Units CRUD
     function openAddUnitModal(code = null) {
+      const canEditUnits = sessionUser?.role === 'Admin' || sessionUser?.role === 'Manager';
+      if (code && !canEditUnits) {
+        return showToast('Only Admin and Manager can edit units');
+      }
       document.getElementById('unit-form').reset();
       document.getElementById('unit-edit-code').value = '';
       if (code) {
@@ -1579,6 +1616,34 @@
     }
 
     function renderCharts() {
+      if (typeof ChartDataLabels !== 'undefined' && !Chart.registry.plugins.get('datalabels')) {
+        Chart.register(ChartDataLabels);
+      }
+
+      const ym = document.getElementById('global-month-filter').value || currentYM();
+      const year = ym.slice(0, 4);
+      const colYearEl = document.getElementById('chart-col-year-label');
+      const expYearEl = document.getElementById('chart-exp-year-label');
+      if (colYearEl) colYearEl.textContent = year;
+      if (expYearEl) expYearEl.textContent = year;
+
+      const palette = ['#059669', '#0ea5e9', '#f59e0b', '#6366f1', '#14b8a6', '#e11d48', '#8b5cf6', '#64748b'];
+      const barDataLabels = {
+        anchor: 'end',
+        align: 'top',
+        color: '#0f172a',
+        font: { weight: 'bold', size: 10 },
+        formatter: (v) => v > 0 ? CURR_FMT(v) : ''
+      };
+      const pieDataLabels = {
+        color: '#ffffff',
+        font: { weight: 'bold', size: 10 },
+        textShadowColor: 'rgba(0,0,0,0.35)',
+        textShadowBlur: 4,
+        formatter: (v) => v > 0 ? CURR_FMT(v) : ''
+      };
+      const noDataLabels = { display: false };
+
       const months = Array.from(new Set([...state.collections.map(c => c.month), ...state.expenses.map(e => (e.date || '').slice(0, 7)).filter(Boolean)])).sort().slice(-6);
       const colSeries = months.map(m => state.collections.filter(c => c.month === m).reduce((s, c) => s + c.amount, 0));
       const expSeries = months.map(m => state.expenses.filter(e => (e.date || '').startsWith(m)).reduce((s, e) => s + e.amount, 0));
@@ -1589,42 +1654,133 @@
         data: {
           labels: months,
           datasets: [
-            { label: 'Collected', data: colSeries, backgroundColor: '#059669', borderRadius: 6 },
-            { label: 'Expenses', data: expSeries, backgroundColor: '#e11d48', borderRadius: 6 }
+            { label: 'Collected', data: colSeries, backgroundColor: '#059669', borderRadius: 6, datalabels: barDataLabels },
+            { label: 'Expenses', data: expSeries, backgroundColor: '#e11d48', borderRadius: 6, datalabels: noDataLabels }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
+          scales: { y: { beginAtZero: true } }
+        }
       });
 
-      const ym = document.getElementById('global-month-filter').value || currentYM();
-      const incMap = {};
-      state.collections.filter(c => c.month === ym).forEach(c => incMap[c.category] = (incMap[c.category] || 0) + c.amount);
+      // 1. Monthly Collection by Source
+      const incMapMonthly = {};
+      state.collections.filter(c => c.month === ym).forEach(c => incMapMonthly[c.category] = (incMapMonthly[c.category] || 0) + c.amount);
       if (charts.income) charts.income.destroy();
       charts.income = new Chart(document.getElementById('chart-income'), {
         type: 'doughnut',
-        data: { labels: Object.keys(incMap), datasets: [{ data: Object.values(incMap), backgroundColor: ['#059669', '#0ea5e9', '#f59e0b', '#6366f1', '#14b8a6', '#64748b'] }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
+        data: { labels: Object.keys(incMapMonthly), datasets: [{ data: Object.values(incMapMonthly), backgroundColor: palette }] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            datalabels: pieDataLabels,
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+          }
+        }
       });
 
-      const expMap = {};
-      state.expenses.filter(e => (e.date || '').startsWith(ym)).forEach(e => expMap[e.category] = (expMap[e.category] || 0) + e.amount);
+      // 2. Yearly Collection by Source
+      const incMapYearly = {};
+      state.collections.filter(c => (c.month || '').startsWith(year)).forEach(c => incMapYearly[c.category] = (incMapYearly[c.category] || 0) + c.amount);
+      if (charts.incomeYearly) charts.incomeYearly.destroy();
+      charts.incomeYearly = new Chart(document.getElementById('chart-income-yearly'), {
+        type: 'doughnut',
+        data: { labels: Object.keys(incMapYearly), datasets: [{ data: Object.values(incMapYearly), backgroundColor: palette }] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            datalabels: pieDataLabels,
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+          }
+        }
+      });
+
+      // 3. Collection Except Service Charge (Monthly vs Yearly)
+      const isNotServiceCharge = (c) => (c.category || '').toLowerCase() !== 'monthly service charge';
+      const noSvcMonthlyMap = {};
+      const noSvcYearlyMap = {};
+      state.collections.filter(c => isNotServiceCharge(c) && (c.month || '').startsWith(year)).forEach(c => {
+        noSvcYearlyMap[c.category] = (noSvcYearlyMap[c.category] || 0) + c.amount;
+        if (c.month === ym) noSvcMonthlyMap[c.category] = (noSvcMonthlyMap[c.category] || 0) + c.amount;
+      });
+      const noSvcLabels = Array.from(new Set([...Object.keys(noSvcYearlyMap), ...Object.keys(noSvcMonthlyMap)]));
+      if (charts.incomeNoSvc) charts.incomeNoSvc.destroy();
+      charts.incomeNoSvc = new Chart(document.getElementById('chart-income-no-svc'), {
+        type: 'bar',
+        data: {
+          labels: noSvcLabels,
+          datasets: [
+            { label: `Monthly (${ym})`, data: noSvcLabels.map(l => noSvcMonthlyMap[l] || 0), backgroundColor: '#0ea5e9', borderRadius: 6 },
+            { label: `Yearly (${year})`, data: noSvcLabels.map(l => noSvcYearlyMap[l] || 0), backgroundColor: '#059669', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
+          plugins: { datalabels: barDataLabels },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      // 4. Monthly Expenses by Category
+      // 4. Monthly Expenses by Category (no graph values)
+      const expMapMonthly = {};
+      state.expenses.filter(e => (e.date || '').startsWith(ym)).forEach(e => expMapMonthly[e.category] = (expMapMonthly[e.category] || 0) + e.amount);
       if (charts.expense) charts.expense.destroy();
       charts.expense = new Chart(document.getElementById('chart-expense'), {
         type: 'doughnut',
-        data: { labels: Object.keys(expMap), datasets: [{ data: Object.values(expMap), backgroundColor: ['#e11d48', '#f97316', '#eab308', '#8b5cf6', '#06b6d4', '#475569'] }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
+        data: { labels: Object.keys(expMapMonthly), datasets: [{ data: Object.values(expMapMonthly), backgroundColor: ['#e11d48', '#f97316', '#eab308', '#8b5cf6', '#06b6d4', '#475569', '#059669', '#ec4899'] }] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            datalabels: noDataLabels,
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+          }
+        }
+      });
+
+      // 5. Yearly Expenses by Category (no graph values)
+      const expMapYearly = {};
+      state.expenses.filter(e => (e.date || '').startsWith(year)).forEach(e => expMapYearly[e.category] = (expMapYearly[e.category] || 0) + e.amount);
+      if (charts.expenseYearly) charts.expenseYearly.destroy();
+      charts.expenseYearly = new Chart(document.getElementById('chart-expense-yearly'), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(expMapYearly),
+          datasets: [{ label: `Yearly Expenses (${year})`, data: Object.values(expMapYearly), backgroundColor: '#e11d48', borderRadius: 6 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { datalabels: noDataLabels, legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
       });
     }
 
     function renderUnits() {
+      const searchEl = document.getElementById('unit-search');
+      const floorSel = document.getElementById('unit-floor-filter');
+      const typeEl = document.getElementById('unit-type-filter');
+      const occEl = document.getElementById('unit-occ-filter');
+      const tbody = document.getElementById('units-tbody');
+      if (!searchEl || !floorSel || !typeEl || !occEl || !tbody) return;
+
       const isAdmin = sessionUser?.role === 'Admin';
-      const q = (document.getElementById('unit-search').value || '').trim().toLowerCase();
-      const floor = document.getElementById('unit-floor-filter').value;
-      const type = document.getElementById('unit-type-filter').value;
-      const occ = document.getElementById('unit-occ-filter').value;
+      const canEditUnits = isAdmin || sessionUser?.role === 'Manager';
+      const q = (searchEl.value || '').trim().toLowerCase();
+      const floor = floorSel.value;
+      const type = typeEl.value;
+      const occ = occEl.value;
       const ym = document.getElementById('global-month-filter').value || currentYM();
 
-      const floorSel = document.getElementById('unit-floor-filter');
       const floors = Array.from(new Set(state.units.map(u => u.floor)));
       floorSel.innerHTML = `<option value="">All Floors</option>` + floors.map(f => `<option value="${f}" ${f === floor ? 'selected' : ''}>${f}</option>`).join('');
 
@@ -1640,7 +1796,7 @@
         return true;
       });
 
-      document.getElementById('units-tbody').innerHTML = filtered.slice(0, 150).map(u => {
+      tbody.innerHTML = filtered.slice(0, 150).map(u => {
         const paid = state.collections.filter(c => c.unitCode === u.code && c.month === ym).reduce((s, c) => s + c.amount, 0);
         const expected = (u.serviceCharge || 0) + (u.parkingRent || 0) + (u.commercialRent || 0);
         const status = paid >= expected && expected > 0 ? 'Paid' : (paid > 0 ? 'Partial' : 'Pending');
@@ -1656,7 +1812,7 @@
             <td class="px-4 py-2.5 text-right">${CURR_FMT((u.parkingRent || 0) + (u.commercialRent || 0))}</td>
             <td class="px-4 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full font-semibold ${badgeCls}">${status}</span></td>
             <td class="px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
-              <button type="button" onclick="openAddUnitModal('${u.code}')" class="text-emerald-700 hover:underline">Edit</button>
+              ${canEditUnits ? `<button type="button" onclick="openAddUnitModal('${u.code}')" class="text-emerald-700 hover:underline">Edit</button>` : (!isAdmin ? `<span class="text-slate-300 text-[10px]">View Only</span>` : '')}
               ${isAdmin ? `<button type="button" onclick="deleteUnit('${u.code}')" class="text-rose-600 hover:underline">Del</button>` : ''}
             </td>
           </tr>
@@ -1690,13 +1846,32 @@
       const monthExps = state.expenses.filter(e => (e.date || '').startsWith(ym));
 
       const colTotal = monthCols.reduce((s, c) => s + c.amount, 0);
+      const svcColTotal = monthCols
+        .filter(c => (c.category || '').toLowerCase() === 'monthly service charge')
+        .reduce((s, c) => s + c.amount, 0);
+      const parkingRentTotal = monthCols
+        .filter(c => {
+          const cat = (c.category || '').toLowerCase();
+          return cat.includes('parking') || cat.includes('rent');
+        })
+        .reduce((s, c) => s + c.amount, 0);
       const expTotal = monthExps.reduce((s, e) => s + e.amount, 0);
+      const svcNet = svcColTotal - expTotal;
       const expectedTotal = state.units.reduce((s, u) => s + (u.serviceCharge || 0) + (u.parkingRent || 0) + (u.commercialRent || 0), 0);
       const rate = expectedTotal > 0 ? Math.min(100, Math.round((colTotal / expectedTotal) * 100)) : 0;
 
       document.getElementById('kpi-collected').textContent = CURR_FMT(colTotal);
       document.getElementById('kpi-expenses').textContent = CURR_FMT(expTotal);
       document.getElementById('kpi-balance').textContent = CURR_FMT(colTotal - expTotal);
+      const svcBalEl = document.getElementById('kpi-svc-balance');
+      if (svcBalEl) {
+        svcBalEl.textContent = CURR_FMT(svcNet);
+        svcBalEl.className = `text-2xl font-bold ${svcNet >= 0 ? 'text-sky-700' : 'text-rose-600'}`;
+      }
+      const parkingRentEl = document.getElementById('kpi-parking-rent');
+      if (parkingRentEl) {
+        parkingRentEl.textContent = CURR_FMT(parkingRentTotal);
+      }
       document.getElementById('kpi-rate').textContent = `${rate}%`;
 
       const paidUnits = new Set(monthCols.map(c => c.unitCode));
