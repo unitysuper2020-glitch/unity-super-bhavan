@@ -103,13 +103,32 @@
       <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
 
         <!-- Top Bar -->
-        <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:px-6 rounded-2xl border border-slate-200/80 shadow-xs">
+        <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:px-6 rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
           <div>
             <h2 id="page-title" class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Dashboard</h2>
             <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Unity Super Bhavan — collections, expenses, and dues overview.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <select id="global-month-filter" onchange="renderAll()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50"></select>
+            <!-- Multi-select dropdown for specific months, Yearly (YEAR:YYYY), and All Months -->
+            <div class="relative" id="period-picker-wrap">
+              <button type="button" id="period-picker-btn" onclick="togglePeriodPicker()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-800">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-700"></i>
+                <span id="period-picker-label">Select Months</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500"></i>
+              </button>
+              <div id="period-picker-menu" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl p-3 z-40 space-y-2.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Period / Multi-Month</span>
+                  <button type="button" onclick="resetToLatestMonth()" class="text-[11px] font-semibold text-emerald-700 hover:underline">Latest</button>
+                </div>
+                <div id="period-picker-options" class="max-h-60 overflow-y-auto space-y-1 pr-1 text-xs"></div>
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <button type="button" onclick="selectAllMonths()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700">All Months</button>
+                  <button type="button" onclick="togglePeriodPicker(false)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Apply</button>
+                </div>
+              </div>
+            </div>
+            <select id="global-month-filter" class="hidden"></select>
             <button type="button" onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
               <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
             </button>
@@ -121,55 +140,79 @@
 
         <!-- TAB 1: DASHBOARD -->
         <section id="tab-dashboard" class="tab-panel space-y-6">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-500 uppercase">Total Collected</span>
-                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+          <div id="overall-summary-banner" class="hidden bg-emerald-50/80 border border-emerald-200/80 rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-950">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0"><i data-lucide="layers" class="w-4 h-4"></i></span>
+              <div>
+                <p id="overall-summary-title" class="font-bold">Overall Months Summary Active</p>
+                <p id="overall-summary-range" class="text-emerald-800/85">Showing cumulative totals across selected periods.</p>
               </div>
-              <p id="kpi-collected" class="text-2xl font-bold text-slate-900">৳0</p>
-              <p class="text-xs text-slate-500 mt-1">Selected month</p>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-500 uppercase">Total Expenses</span>
-                <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="receipt" class="w-4 h-4"></i></span>
+            <button type="button" onclick="resetToLatestMonth()" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-800 font-semibold hover:bg-emerald-100/60 self-start sm:self-auto">Latest Month</button>
+          </div>
+
+          <!-- Active Period Summary Row (5 KPIs: Yearly/Overall controlled via top-right picker) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h3 id="monthly-line-heading" class="text-xs font-bold uppercase tracking-wider text-slate-500">Period Summary</h3>
+              <span id="monthly-line-badge" class="text-[11px] font-semibold text-slate-500">Selected Month</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-semibold text-slate-500 uppercase">Total Collected</span>
+                  <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+                </div>
+                <p id="kpi-m-collected" class="text-2xl font-bold text-slate-900">৳0</p>
+                <p id="kpi-m-collected-sub" class="text-xs text-slate-500 mt-1">Selected period</p>
               </div>
-              <p id="kpi-expenses" class="text-2xl font-bold text-slate-900">৳0</p>
-              <p class="text-xs text-slate-500 mt-1">Selected month</p>
-            </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-500 uppercase">Net Balance</span>
-                <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center"><i data-lucide="scale" class="w-4 h-4"></i></span>
+
+              <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-semibold text-slate-500 uppercase">Total Expenses</span>
+                  <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="receipt" class="w-4 h-4"></i></span>
+                </div>
+                <p id="kpi-m-expenses" class="text-2xl font-bold text-blue-600">৳0</p>
+                <p id="kpi-m-expenses-sub" class="text-xs text-slate-500 mt-1">Selected period</p>
               </div>
-              <p id="kpi-balance" class="text-2xl font-bold text-emerald-700">৳0</p>
-              <p class="text-xs text-slate-500 mt-1">Total Col − Expenses</p>
-            </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-500 uppercase">Svc Charge Net</span>
-                <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="calculator" class="w-4 h-4"></i></span>
+
+              <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-semibold text-slate-500 uppercase">Net Balance</span>
+                  <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center"><i data-lucide="scale" class="w-4 h-4"></i></span>
+                </div>
+                <p id="kpi-m-balance" class="text-2xl font-bold text-emerald-700">৳0</p>
+                <p class="text-xs text-slate-500 mt-1">Total Col − Expenses</p>
               </div>
-              <p id="kpi-svc-balance" class="text-2xl font-bold text-sky-700">৳0</p>
-              <p class="text-xs text-slate-500 mt-1">Service Charge − Expenses</p>
-            </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-500 uppercase">Parking &amp; Rent</span>
-                <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="car" class="w-4 h-4"></i></span>
+
+              <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-semibold text-slate-500 uppercase">Service Charge Net</span>
+                  <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="calculator" class="w-4 h-4"></i></span>
+                </div>
+                <p id="kpi-m-svc-balance" class="text-2xl font-bold text-emerald-700">৳0</p>
+                <p class="text-xs text-slate-500 mt-1">Service Charge − Expenses</p>
               </div>
-              <p id="kpi-parking-rent" class="text-2xl font-bold text-indigo-700">৳0</p>
-              <p class="text-xs text-slate-500 mt-1">Car, Bike &amp; All Rent</p>
-            </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-500 uppercase">Collection Rate</span>
-                <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="percent" class="w-4 h-4"></i></span>
+
+              <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-semibold text-slate-500 uppercase">Parking &amp; Rent</span>
+                  <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center"><i data-lucide="car" class="w-4 h-4"></i></span>
+                </div>
+                <p id="kpi-m-parking-rent" class="text-2xl font-bold text-purple-700">৳0</p>
+                <p class="text-xs text-slate-500 mt-1">Car, Bike &amp; All Rent</p>
               </div>
-              <p id="kpi-rate" class="text-2xl font-bold text-slate-900">0%</p>
-              <p id="kpi-pending-flats" class="text-xs text-slate-500 mt-1">0 units pending</p>
             </div>
+          </div>
+
+          <!-- Compact Collection Rate Strip -->
+          <div class="bg-white px-5 py-3.5 rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="percent" class="w-4 h-4"></i></span>
+              <span class="font-semibold text-slate-700">Collection Rate:</span>
+              <span id="kpi-rate" class="text-sm font-bold text-emerald-700">0%</span>
+            </div>
+            <span id="kpi-pending-flats" class="text-slate-500 font-medium">0 units pending</span>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -177,35 +220,35 @@
               <h3 class="font-bold text-slate-900 text-sm mb-4">Monthly Collection vs Expenses</h3>
               <div class="relative h-64"><canvas id="chart-trend"></canvas></div>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-              <h3 class="font-bold text-slate-900 text-sm mb-4">Monthly Collection by Source</h3>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <h3 class="font-bold text-slate-900 text-sm mb-4">Collection by Source (<span id="chart-col-period-label"></span>)</h3>
               <div class="relative h-64"><canvas id="chart-income"></canvas></div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
               <h3 class="font-bold text-slate-900 text-sm mb-4">Yearly Collection by Source (<span id="chart-col-year-label"></span>)</h3>
               <div class="relative h-64"><canvas id="chart-income-yearly"></canvas></div>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-              <h3 class="font-bold text-slate-900 text-sm mb-4">Collection Except Service Charge (Monthly vs Yearly)</h3>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <h3 class="font-bold text-slate-900 text-sm mb-4">Collection Except Service Charge (Period vs Yearly)</h3>
               <div class="relative h-64"><canvas id="chart-income-no-svc"></canvas></div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-              <h3 class="font-bold text-slate-900 text-sm mb-4">Monthly Expenses by Category</h3>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <h3 class="font-bold text-slate-900 text-sm mb-4">Expenses by Category (<span id="chart-exp-period-label"></span>)</h3>
               <div class="relative h-64"><canvas id="chart-expense"></canvas></div>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
               <h3 class="font-bold text-slate-900 text-sm mb-4">Yearly Expenses by Category (<span id="chart-exp-year-label"></span>)</h3>
               <div class="relative h-64"><canvas id="chart-expense-yearly"></canvas></div>
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div class="bg-white rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
             <div class="p-4 sm:px-6 border-b border-slate-100 flex items-center justify-between">
               <h3 class="font-bold text-slate-900 text-sm">Recent Ledger Activity</h3>
               <span id="ledger-count-badge" class="text-xs text-slate-500">0 entries</span>
@@ -260,7 +303,7 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div class="bg-white rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-500 uppercase font-semibold">
@@ -419,7 +462,7 @@
             <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
               <div class="p-4 sm:px-6 border-b border-slate-100 flex items-center justify-between">
                 <h3 class="font-bold text-slate-900 text-sm">Expense Ledger</h3>
-                <span id="exp-total-badge" class="text-xs font-bold text-rose-700">৳0</span>
+                <span id="exp-total-badge" class="text-xs font-bold text-blue-600">৳0</span>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
@@ -763,7 +806,11 @@
   <script>
     const STORAGE_KEY = 'unity_super_bhavan_v1';
     const SESSION_KEY = 'usb_session_user';
-    const CURR_FMT = (n) => '৳' + (Number(n) || 0).toLocaleString('en-BD', { maximumFractionDigits: 0 });
+    const CURR_FMT = (n) => {
+      const val = Number(n) || 0;
+      const sign = val < 0 ? '-' : '';
+      return `${sign}৳${Math.abs(val).toLocaleString('en-BD', { maximumFractionDigits: 0 })}`;
+    };
 
     const DEFAULT_COLLECTION_CATEGORIES = [
       'Monthly Service Charge',
@@ -866,6 +913,7 @@
     let state = loadState();
     let sessionUser = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
     let charts = {};
+    let selectedPeriods = new Set([currentYM()]);
 
     function loadState() {
       try {
@@ -880,6 +928,136 @@
       const s = seedState();
       saveState(s);
       return s;
+    }
+
+    function getPeriodSelection() {
+      const months = getUniqueMonths();
+      const years = getUniqueYears();
+      const allSelected = selectedPeriods.has('ALL') || (months.length > 0 && months.every(m => selectedPeriods.has(m)));
+      const yearKeys = Array.from(selectedPeriods).filter(p => p.startsWith('YEAR:')).map(p => p.slice(5));
+      const monthSet = new Set();
+
+      if (allSelected) {
+        months.forEach(m => monthSet.add(m));
+      } else {
+        yearKeys.forEach(y => months.filter(m => m.startsWith(y)).forEach(m => monthSet.add(m)));
+        Array.from(selectedPeriods).filter(p => !p.startsWith('YEAR:') && p !== 'ALL').forEach(m => monthSet.add(m));
+      }
+
+      if (monthSet.size === 0 && months.length > 0) {
+        monthSet.add(months[0]);
+      }
+
+      const activeMonths = Array.from(monthSet).sort().reverse();
+      const isSingleMonth = !allSelected && yearKeys.length === 0 && activeMonths.length === 1;
+      const isSingleYear = !allSelected && yearKeys.length === 1 && Array.from(selectedPeriods).filter(p => !p.startsWith('YEAR:') && p !== 'ALL').length === 0;
+
+      let label = activeMonths.length === 1 ? activeMonths[0] : `${activeMonths.length} Months`;
+      if (allSelected) label = 'All Months';
+      else if (isSingleYear) label = `Yearly (${yearKeys[0]})`;
+
+      return {
+        isAll: allSelected,
+        isSingleMonth,
+        isSingleYear,
+        yearKeys,
+        activeMonths,
+        label,
+        filterKey: allSelected ? 'ALL' : (isSingleYear ? `YEAR:${yearKeys[0]}` : activeMonths.join(','))
+      };
+    }
+
+    function syncHiddenFilterKey() {
+      const sel = document.getElementById('global-month-filter');
+      if (sel) sel.value = getPeriodSelection().filterKey;
+    }
+
+    window.togglePeriodPicker = function(forceState) {
+      const menu = document.getElementById('period-picker-menu');
+      if (!menu) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !shouldOpen);
+      if (shouldOpen) renderPeriodPickerOptions();
+    };
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('period-picker-wrap');
+      const menu = document.getElementById('period-picker-menu');
+      if (wrap && menu && !wrap.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    window.selectAllMonths = function() {
+      selectedPeriods = new Set(['ALL']);
+      renderPeriodPickerOptions();
+      renderAll();
+    };
+
+    window.togglePeriodValue = function(val) {
+      if (val === 'ALL') {
+        selectedPeriods = new Set(['ALL']);
+      } else {
+        selectedPeriods.delete('ALL');
+        if (selectedPeriods.has(val)) {
+          selectedPeriods.delete(val);
+        } else {
+          selectedPeriods.add(val);
+        }
+        if (selectedPeriods.size === 0) {
+          const months = getUniqueMonths();
+          selectedPeriods.add(months[0] || currentYM());
+        }
+      }
+      renderPeriodPickerOptions();
+      renderAll();
+    };
+
+    function renderPeriodPickerOptions() {
+      const box = document.getElementById('period-picker-options');
+      if (!box) return;
+      const months = getUniqueMonths();
+      const years = getUniqueYears();
+      const isAll = selectedPeriods.has('ALL');
+
+      const rowHtml = (val, text, sub = '') => {
+        const checked = isAll ? (val === 'ALL' || !val.startsWith('YEAR:')) : selectedPeriods.has(val);
+        return `
+          <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl hover:bg-slate-50 cursor-pointer">
+            <span class="flex items-center gap-2 min-w-0">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePeriodValue('${val}')" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+              <span class="font-medium text-slate-800 truncate">${text}</span>
+            </span>
+            ${sub ? `<span class="text-[10px] text-slate-400 shrink-0">${sub}</span>` : ''}
+          </label>
+        `;
+      };
+
+      box.innerHTML =
+        rowHtml('ALL', 'All Months (Overall)', `${months.length} mo`) +
+        `<div class="pt-1 pb-0.5 px-2 text-[10px] font-bold uppercase text-slate-400">Yearly</div>` +
+        years.map(y => rowHtml(`YEAR:${y}`, `Yearly ${y}`, 'Year')).join('') +
+        `<div class="pt-1 pb-0.5 px-2 text-[10px] font-bold uppercase text-slate-400">Months (Multi-Select)</div>` +
+        months.map(m => rowHtml(m, m, 'Month')).join('');
+    }
+    // Month / Yearly / All Multi-Selector
+    function initMonthSelector() {
+      const months = getUniqueMonths();
+      const valid = new Set(['ALL', ...getUniqueYears().map(y => `YEAR:${y}`), ...months]);
+      selectedPeriods = new Set(Array.from(selectedPeriods).filter(p => valid.has(p)));
+      if (selectedPeriods.size === 0) {
+        selectedPeriods.add(months[0] || currentYM());
+      }
+      const info = getPeriodSelection();
+      const labelEl = document.getElementById('period-picker-label');
+      if (labelEl) labelEl.textContent = info.label;
+      syncHiddenFilterKey();
+
+      const colMonth = document.getElementById('col-month');
+      if (colMonth) {
+        colMonth.value = info.activeMonths[0] || currentYM();
+      }
+      renderPeriodPickerOptions();
     }
 
     function saveState(s = state) {
@@ -904,6 +1082,14 @@
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function setSignedKpi(el, value, opts = {}) {
+      if (!el) return;
+      const num = Number(value) || 0;
+      el.textContent = CURR_FMT(num);
+      const colorCls = opts.fixedColor || (num < 0 ? 'text-rose-600' : 'text-emerald-700');
+      el.className = `text-2xl font-bold ${colorCls}`;
     }
 
     // Auth
@@ -940,7 +1126,7 @@
 
     // Tabs
     const TAB_TITLES = {
-      dashboard: ['Dashboard', 'Collections, expenses, net balance, and flat collection status.'],
+      dashboard: ['Dashboard', 'Monthly & yearly summaries, collections, expenses, and flat collection status.'],
       units: ['Flats & Units Directory', '87 flats (A01–F14 + D15–F15), Shops Location, and ATM Location.'],
       collections: ['Money Collection', 'Service charge, parking, shop rent, ATM rent, and electricity bill.'],
       expenses: ['Money Expenses', 'Guards, managers, cleaners, utilities, lifts, generator, substation, pump.'],
@@ -970,16 +1156,65 @@
     }
     document.querySelectorAll('.nav-btn, .mobile-nav').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-    // Month Selector
+    function getUniqueMonths() {
+      const cur = currentYM();
+      return Array.from(new Set([
+        cur,
+        ...state.collections.map(c => c.month).filter(Boolean),
+        ...state.expenses.map(e => (e.date || '').slice(0, 7)).filter(Boolean)
+      ])).sort().reverse();
+    }
+
+    function getUniqueYears() {
+      return Array.from(new Set(getUniqueMonths().map(m => m.slice(0, 4)).filter(Boolean))).sort().reverse();
+    }
+
+    // Month / Yearly / All Selector
     function initMonthSelector() {
       const sel = document.getElementById('global-month-filter');
       const cur = currentYM();
-      const months = new Set([cur, ...state.collections.map(c => c.month), ...state.expenses.map(e => (e.date || '').slice(0, 7)).filter(Boolean)]);
-      const sorted = Array.from(months).sort().reverse();
+      const months = getUniqueMonths();
+      const years = getUniqueYears();
       const prev = sel.value || cur;
-      sel.innerHTML = sorted.map(m => `<option value="${m}">${m}</option>`).join('');
-      sel.value = sorted.includes(prev) ? prev : cur;
-      document.getElementById('col-month').value = sel.value;
+
+      const yearOptions = years.map(y => `<option value="YEAR:${y}">Yearly (${y})</option>`).join('');
+      const monthOptions = months.map(m => `<option value="${m}">${m}</option>`).join('');
+
+      sel.innerHTML =
+        `<option value="ALL">All Months (Overall Summary)</option>` +
+        yearOptions +
+        monthOptions;
+
+      const validValues = new Set(['ALL', ...years.map(y => `YEAR:${y}`), ...months]);
+      sel.value = validValues.has(prev) ? prev : cur;
+
+      const colMonth = document.getElementById('col-month');
+      if (colMonth) {
+        if (sel.value === 'ALL') colMonth.value = cur;
+        else if (sel.value.startsWith('YEAR:')) colMonth.value = `${sel.value.slice(5)}-01`;
+        else colMonth.value = sel.value;
+      }
+    }
+
+    function computePeriodMetrics(cols, exps) {
+      const collected = cols.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+      const expenses = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const svcCollected = cols
+        .filter(c => (c.category || '').toLowerCase() === 'monthly service charge')
+        .reduce((s, c) => s + (Number(c.amount) || 0), 0);
+      const parkingRent = cols
+        .filter(c => {
+          const cat = (c.category || '').toLowerCase();
+          return cat.includes('parking') || cat.includes('rent');
+        })
+        .reduce((s, c) => s + (Number(c.amount) || 0), 0);
+      return {
+        collected,
+        expenses,
+        balance: collected - expenses,
+        svcNet: svcCollected - expenses,
+        parkingRent
+      };
     }
 
     // Units CRUD
@@ -1056,7 +1291,8 @@
       document.getElementById('collection-form').reset();
       document.getElementById('col-edit-id').value = '';
       document.getElementById('col-date').value = new Date().toISOString().split('T')[0];
-      document.getElementById('col-month').value = document.getElementById('global-month-filter').value;
+      const info = getPeriodSelection();
+      document.getElementById('col-month').value = info.activeMonths[0] || currentYM();
       document.getElementById('col-form-title').textContent = 'Record Money Collection';
       document.getElementById('col-submit-btn').textContent = 'Save Collection';
       document.getElementById('col-cancel-edit').classList.add('hidden');
@@ -1199,22 +1435,25 @@
 
     window.exportCSV = () => {
       try {
-        const ym = document.getElementById('global-month-filter').value || currentYM();
-        const monthCols = state.collections.filter(c => c.month === ym);
-        const monthExps = state.expenses.filter(e => (e.date || '').startsWith(ym));
+        const info = getPeriodSelection();
+        const monthSet = new Set(info.activeMonths);
+        const cols = info.isAll ? state.collections : state.collections.filter(c => monthSet.has(c.month));
+        const exps = info.isAll ? state.expenses : state.expenses.filter(e => monthSet.has((e.date || '').slice(0, 7)));
+
         const rows = [
           ['Type', 'Date', 'Billing Month', 'Unit / Vendor', 'Category', 'Mode', 'Receipt / Voucher', 'Status', 'Notes', 'Amount (BDT)']
         ];
-        monthCols.forEach(c => {
+        cols.forEach(c => {
           rows.push(['Collection', c.date || '-', c.month, c.unitCode, c.category, c.mode, c.receipt || '', c.status || 'Paid', c.notes || '', c.amount]);
         });
-        monthExps.forEach(e => {
+        exps.forEach(e => {
           rows.push(['Expense', e.date, (e.date || '').slice(0, 7), e.vendor || '', e.category, e.mode, e.voucher || '', 'Paid', e.notes || '', -Math.abs(Number(e.amount) || 0)]);
         });
         const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        triggerFileDownload(blob, `unity-super-bhavan-report-${ym}.csv`);
-        showToast(`CSV report downloaded for ${ym}`);
+        const safeLabel = info.label.replace(/[^a-zA-Z0-9_-]+/g, '-');
+        triggerFileDownload(blob, `unity-super-bhavan-report-${safeLabel}.csv`);
+        showToast(`CSV report downloaded for ${info.label}`);
       } catch (err) {
         console.error('CSV export error:', err);
         showToast('Could not download CSV report');
@@ -1339,7 +1578,8 @@
       const tokens = text.trim().toUpperCase().split(/\s+/).filter(Boolean);
       if (tokens.length < 3) return [];
       const kind = tokens[0];
-      const month = document.getElementById('global-month-filter').value || currentYM();
+      const info = getPeriodSelection();
+      const month = info.activeMonths[0] || currentYM();
       const today = new Date().toISOString().split('T')[0];
       const modes = ['CASH', 'BKASH', 'NAGAD', 'BANK', 'CHEQUE'];
       const modeToken = tokens.find(t => modes.includes(t)) || 'CASH';
@@ -1401,13 +1641,19 @@
 
     function renderSmsNotice() {
       const code = document.getElementById('sms-notice-unit').value;
-      const month = document.getElementById('global-month-filter').value || currentYM();
+      const info = getPeriodSelection();
+      const monthSet = new Set(info.activeMonths);
       const unit = state.units.find(u => u.code === code);
       if (!unit) return;
-      const paid = state.collections.filter(c => c.unitCode === code && c.month === month).reduce((s, c) => s + c.amount, 0);
-      const expected = (unit.serviceCharge || 0) + (unit.parkingRent || 0) + (unit.commercialRent || 0);
+
+      const monthCount = Math.max(1, info.activeMonths.length);
+      const paid = state.collections
+        .filter(c => c.unitCode === code && (info.isAll || monthSet.has(c.month)))
+        .reduce((s, c) => s + c.amount, 0);
+      const expected = ((unit.serviceCharge || 0) + (unit.parkingRent || 0) + (unit.commercialRent || 0)) * monthCount;
+      const periodLabel = info.label;
       document.getElementById('sms-notice-output').value =
-        `${state.buildingName} (${month})\nUnit: ${unit.code} (${unit.occupancy} - ${unit.resident})\nExpected: ${CURR_FMT(expected)} | Paid: ${CURR_FMT(paid)} | Due: ${CURR_FMT(Math.max(0, expected - paid))}`;
+        `${state.buildingName} (${periodLabel})\nUnit: ${unit.code} (${unit.occupancy} - ${unit.resident})\nExpected: ${CURR_FMT(expected)} | Paid: ${CURR_FMT(paid)} | Due: ${CURR_FMT(Math.max(0, expected - paid))}`;
     }
     window.renderSmsNotice = renderSmsNotice;
 
@@ -1573,12 +1819,12 @@
           <td class="px-4 py-2.5 font-bold text-slate-900">${c.unitCode}</td>
           <td class="px-4 py-2.5">${c.category}</td>
           <td class="px-4 py-2.5 text-slate-500">${c.mode} • ${c.receipt}</td>
-          <td class="px-4 py-2.5 text-right font-bold text-emerald-700">${CURR_FMT(c.amount)}</td>
+          <td class="px-4 py-2.5 text-right font-bold ${Number(c.amount) < 0 ? 'text-rose-600' : 'text-emerald-700'}">${CURR_FMT(c.amount)}</td>
           <td class="px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
             ${isAdmin ? `<button type="button" onclick="editCollection('${c.id}')" class="text-sky-600 hover:underline font-semibold">Edit</button><button type="button" onclick="deleteCollection('${c.id}')" class="text-rose-600 hover:underline font-semibold">Del</button>` : `<span class="text-slate-300 text-[10px]">Admin Only</span>`}
           </td>
         </tr>
-      `).join('') : `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">No collections for this month.</td></tr>`;
+      `).join('') : `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">No collections for this period.</td></tr>`;
     }
 
     function renderExpensesTable(list, total) {
@@ -1590,12 +1836,12 @@
           <td class="px-4 py-2.5 font-semibold text-slate-900">${e.category}</td>
           <td class="px-4 py-2.5 text-slate-500">${e.vendor} • ${e.voucher}</td>
           <td class="px-4 py-2.5">${e.mode}</td>
-          <td class="px-4 py-2.5 text-right font-bold text-rose-700">${CURR_FMT(e.amount)}</td>
+          <td class="px-4 py-2.5 text-right font-bold text-blue-600">${CURR_FMT(e.amount)}</td>
           <td class="px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
             ${isAdmin ? `<button type="button" onclick="editExpense('${e.id}')" class="text-sky-600 hover:underline font-semibold">Edit</button><button type="button" onclick="deleteExpense('${e.id}')" class="text-rose-600 hover:underline font-semibold">Del</button>` : `<span class="text-slate-300 text-[10px]">Admin Only</span>`}
           </td>
         </tr>
-      `).join('') : `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">No expenses for this month.</td></tr>`;
+      `).join('') : `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">No expenses for this period.</td></tr>`;
     }
 
     function renderRecentDashboard(cols, exps) {
@@ -1607,10 +1853,10 @@
       document.getElementById('dashboard-recent-tbody').innerHTML = combined.map(r => `
         <tr>
           <td class="px-4 py-2">${r.date}</td>
-          <td class="px-4 py-2"><span class="px-1.5 py-0.5 rounded font-bold ${r.type === 'IN' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${r.type}</span></td>
+          <td class="px-4 py-2"><span class="px-1.5 py-0.5 rounded font-bold ${r.type === 'IN' ? 'bg-slate-100 text-slate-900' : 'bg-blue-50 text-blue-600'}">${r.type}</span></td>
           <td class="px-4 py-2 font-medium text-slate-800">${r.label}</td>
           <td class="px-4 py-2 text-slate-500">${r.mode}</td>
-          <td class="px-4 py-2 text-right font-bold">${CURR_FMT(r.amount)}</td>
+          <td class="px-4 py-2 text-right font-bold ${r.type === 'OUT' ? 'text-blue-600' : 'text-slate-900'}">${CURR_FMT(r.amount)}</td>
         </tr>
       `).join('');
     }
@@ -1620,10 +1866,17 @@
         Chart.register(ChartDataLabels);
       }
 
-      const ym = document.getElementById('global-month-filter').value || currentYM();
-      const year = ym.slice(0, 4);
+      const info = getPeriodSelection();
+      const monthSet = new Set(info.activeMonths);
+      const year = info.isSingleYear ? info.yearKeys[0] : (info.isAll ? 'All Years' : (info.activeMonths[0] || currentYM()).slice(0, 4));
+      const periodLabel = info.label;
+
+      const colPeriodEl = document.getElementById('chart-col-period-label');
+      const expPeriodEl = document.getElementById('chart-exp-period-label');
       const colYearEl = document.getElementById('chart-col-year-label');
       const expYearEl = document.getElementById('chart-exp-year-label');
+      if (colPeriodEl) colPeriodEl.textContent = periodLabel;
+      if (expPeriodEl) expPeriodEl.textContent = periodLabel;
       if (colYearEl) colYearEl.textContent = year;
       if (expYearEl) expYearEl.textContent = year;
 
@@ -1644,7 +1897,12 @@
       };
       const noDataLabels = { display: false };
 
-      const months = Array.from(new Set([...state.collections.map(c => c.month), ...state.expenses.map(e => (e.date || '').slice(0, 7)).filter(Boolean)])).sort().slice(-6);
+      let months = Array.from(new Set([
+        ...state.collections.map(c => c.month),
+        ...state.expenses.map(e => (e.date || '').slice(0, 7)).filter(Boolean)
+      ])).sort();
+      if (!info.isAll) months = months.filter(m => monthSet.has(m));
+
       const colSeries = months.map(m => state.collections.filter(c => c.month === m).reduce((s, c) => s + c.amount, 0));
       const expSeries = months.map(m => state.expenses.filter(e => (e.date || '').startsWith(m)).reduce((s, e) => s + e.amount, 0));
 
@@ -1655,7 +1913,7 @@
           labels: months,
           datasets: [
             { label: 'Collected', data: colSeries, backgroundColor: '#059669', borderRadius: 6, datalabels: barDataLabels },
-            { label: 'Expenses', data: expSeries, backgroundColor: '#e11d48', borderRadius: 6, datalabels: noDataLabels }
+            { label: 'Expenses', data: expSeries, backgroundColor: '#2563eb', borderRadius: 6, datalabels: noDataLabels }
           ]
         },
         options: {
@@ -1666,9 +1924,12 @@
         }
       });
 
-      // 1. Monthly Collection by Source
+      const periodCols = info.isAll ? state.collections : state.collections.filter(c => monthSet.has(c.month));
+      const yearlyCols = info.isAll ? state.collections : state.collections.filter(c => (c.month || '').startsWith(year));
+
+      // 1. Collection by Source (Selected Period)
       const incMapMonthly = {};
-      state.collections.filter(c => c.month === ym).forEach(c => incMapMonthly[c.category] = (incMapMonthly[c.category] || 0) + c.amount);
+      periodCols.forEach(c => incMapMonthly[c.category] = (incMapMonthly[c.category] || 0) + c.amount);
       if (charts.income) charts.income.destroy();
       charts.income = new Chart(document.getElementById('chart-income'), {
         type: 'doughnut',
@@ -1685,7 +1946,7 @@
 
       // 2. Yearly Collection by Source
       const incMapYearly = {};
-      state.collections.filter(c => (c.month || '').startsWith(year)).forEach(c => incMapYearly[c.category] = (incMapYearly[c.category] || 0) + c.amount);
+      yearlyCols.forEach(c => incMapYearly[c.category] = (incMapYearly[c.category] || 0) + c.amount);
       if (charts.incomeYearly) charts.incomeYearly.destroy();
       charts.incomeYearly = new Chart(document.getElementById('chart-income-yearly'), {
         type: 'doughnut',
@@ -1700,22 +1961,24 @@
         }
       });
 
-      // 3. Collection Except Service Charge (Monthly vs Yearly)
+      // 3. Collection Except Service Charge (Period vs Yearly)
       const isNotServiceCharge = (c) => (c.category || '').toLowerCase() !== 'monthly service charge';
-      const noSvcMonthlyMap = {};
+      const noSvcPeriodMap = {};
       const noSvcYearlyMap = {};
-      state.collections.filter(c => isNotServiceCharge(c) && (c.month || '').startsWith(year)).forEach(c => {
+      yearlyCols.filter(isNotServiceCharge).forEach(c => {
         noSvcYearlyMap[c.category] = (noSvcYearlyMap[c.category] || 0) + c.amount;
-        if (c.month === ym) noSvcMonthlyMap[c.category] = (noSvcMonthlyMap[c.category] || 0) + c.amount;
       });
-      const noSvcLabels = Array.from(new Set([...Object.keys(noSvcYearlyMap), ...Object.keys(noSvcMonthlyMap)]));
+      periodCols.filter(isNotServiceCharge).forEach(c => {
+        noSvcPeriodMap[c.category] = (noSvcPeriodMap[c.category] || 0) + c.amount;
+      });
+      const noSvcLabels = Array.from(new Set([...Object.keys(noSvcYearlyMap), ...Object.keys(noSvcPeriodMap)]));
       if (charts.incomeNoSvc) charts.incomeNoSvc.destroy();
       charts.incomeNoSvc = new Chart(document.getElementById('chart-income-no-svc'), {
         type: 'bar',
         data: {
           labels: noSvcLabels,
           datasets: [
-            { label: `Monthly (${ym})`, data: noSvcLabels.map(l => noSvcMonthlyMap[l] || 0), backgroundColor: '#0ea5e9', borderRadius: 6 },
+            { label: `Period (${periodLabel})`, data: noSvcLabels.map(l => noSvcPeriodMap[l] || 0), backgroundColor: '#0ea5e9', borderRadius: 6 },
             { label: `Yearly (${year})`, data: noSvcLabels.map(l => noSvcYearlyMap[l] || 0), backgroundColor: '#059669', borderRadius: 6 }
           ]
         },
@@ -1728,14 +1991,16 @@
         }
       });
 
-      // 4. Monthly Expenses by Category
-      // 4. Monthly Expenses by Category (no graph values)
+      const periodExps = info.isAll ? state.expenses : state.expenses.filter(e => monthSet.has((e.date || '').slice(0, 7)));
+      const yearlyExps = info.isAll ? state.expenses : state.expenses.filter(e => (e.date || '').startsWith(year));
+
+      // 4. Expenses by Category (Selected Period)
       const expMapMonthly = {};
-      state.expenses.filter(e => (e.date || '').startsWith(ym)).forEach(e => expMapMonthly[e.category] = (expMapMonthly[e.category] || 0) + e.amount);
+      periodExps.forEach(e => expMapMonthly[e.category] = (expMapMonthly[e.category] || 0) + e.amount);
       if (charts.expense) charts.expense.destroy();
       charts.expense = new Chart(document.getElementById('chart-expense'), {
         type: 'doughnut',
-        data: { labels: Object.keys(expMapMonthly), datasets: [{ data: Object.values(expMapMonthly), backgroundColor: ['#e11d48', '#f97316', '#eab308', '#8b5cf6', '#06b6d4', '#475569', '#059669', '#ec4899'] }] },
+        data: { labels: Object.keys(expMapMonthly), datasets: [{ data: Object.values(expMapMonthly), backgroundColor: ['#2563eb', '#0ea5e9', '#6366f1', '#8b5cf6', '#06b6d4', '#475569', '#059669', '#ec4899'] }] },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -1746,15 +2011,15 @@
         }
       });
 
-      // 5. Yearly Expenses by Category (no graph values)
+      // 5. Yearly Expenses by Category
       const expMapYearly = {};
-      state.expenses.filter(e => (e.date || '').startsWith(year)).forEach(e => expMapYearly[e.category] = (expMapYearly[e.category] || 0) + e.amount);
+      yearlyExps.forEach(e => expMapYearly[e.category] = (expMapYearly[e.category] || 0) + e.amount);
       if (charts.expenseYearly) charts.expenseYearly.destroy();
       charts.expenseYearly = new Chart(document.getElementById('chart-expense-yearly'), {
         type: 'bar',
         data: {
           labels: Object.keys(expMapYearly),
-          datasets: [{ label: `Yearly Expenses (${year})`, data: Object.values(expMapYearly), backgroundColor: '#e11d48', borderRadius: 6 }]
+          datasets: [{ label: `Yearly Expenses (${year})`, data: Object.values(expMapYearly), backgroundColor: '#2563eb', borderRadius: 6 }]
         },
         options: {
           responsive: true,
@@ -1779,7 +2044,9 @@
       const floor = floorSel.value;
       const type = typeEl.value;
       const occ = occEl.value;
-      const ym = document.getElementById('global-month-filter').value || currentYM();
+      const info = getPeriodSelection();
+      const monthSet = new Set(info.activeMonths);
+      const monthCount = Math.max(1, info.activeMonths.length);
 
       const floors = Array.from(new Set(state.units.map(u => u.floor)));
       floorSel.innerHTML = `<option value="">All Floors</option>` + floors.map(f => `<option value="${f}" ${f === floor ? 'selected' : ''}>${f}</option>`).join('');
@@ -1797,8 +2064,10 @@
       });
 
       tbody.innerHTML = filtered.slice(0, 150).map(u => {
-        const paid = state.collections.filter(c => c.unitCode === u.code && c.month === ym).reduce((s, c) => s + c.amount, 0);
-        const expected = (u.serviceCharge || 0) + (u.parkingRent || 0) + (u.commercialRent || 0);
+        const paid = state.collections
+          .filter(c => c.unitCode === u.code && (info.isAll || monthSet.has(c.month)))
+          .reduce((s, c) => s + c.amount, 0);
+        const expected = ((u.serviceCharge || 0) + (u.parkingRent || 0) + (u.commercialRent || 0)) * monthCount;
         const status = paid >= expected && expected > 0 ? 'Paid' : (paid > 0 ? 'Partial' : 'Pending');
         const badgeCls = status === 'Paid' ? 'bg-emerald-50 text-emerald-700' : (status === 'Partial' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700');
         return `
@@ -1809,7 +2078,7 @@
             <td class="px-4 py-2.5 font-medium">${u.resident}</td>
             <td class="px-4 py-2.5">${u.occupancy}</td>
             <td class="px-4 py-2.5 text-right">${CURR_FMT(u.serviceCharge)}</td>
-            <td class="px-4 py-2.5 text-right">${CURR_FMT((u.parkingRent || 0) + (u.commercialRent || 0))}</td>
+            <td class="px-4 py-2.5 text-right text-green-800 font-medium">${CURR_FMT((u.parkingRent || 0) + (u.commercialRent || 0))}</td>
             <td class="px-4 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full font-semibold ${badgeCls}">${status}</span></td>
             <td class="px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
               ${canEditUnits ? `<button type="button" onclick="openAddUnitModal('${u.code}')" class="text-emerald-700 hover:underline">Edit</button>` : (!isAdmin ? `<span class="text-slate-300 text-[10px]">View Only</span>` : '')}
@@ -1820,6 +2089,13 @@
       }).join('');
     }
     window.renderUnits = renderUnits;
+
+    window.resetToLatestMonth = function() {
+      const months = getUniqueMonths();
+      selectedPeriods = new Set([months[0] || currentYM()]);
+      initMonthSelector();
+      renderAll();
+    };
 
     function renderAll() {
       const isAdmin = sessionUser?.role === 'Admin';
@@ -1841,40 +2117,56 @@
         document.getElementById('current-role-label').textContent = 'Click to Sign In';
       }
 
-      const ym = document.getElementById('global-month-filter').value || currentYM();
-      const monthCols = state.collections.filter(c => c.month === ym);
-      const monthExps = state.expenses.filter(e => (e.date || '').startsWith(ym));
+      const info = getPeriodSelection();
+      const labelEl = document.getElementById('period-picker-label');
+      if (labelEl) labelEl.textContent = info.label;
+      syncHiddenFilterKey();
 
-      const colTotal = monthCols.reduce((s, c) => s + c.amount, 0);
-      const svcColTotal = monthCols
-        .filter(c => (c.category || '').toLowerCase() === 'monthly service charge')
-        .reduce((s, c) => s + c.amount, 0);
-      const parkingRentTotal = monthCols
-        .filter(c => {
-          const cat = (c.category || '').toLowerCase();
-          return cat.includes('parking') || cat.includes('rent');
-        })
-        .reduce((s, c) => s + c.amount, 0);
-      const expTotal = monthExps.reduce((s, e) => s + e.amount, 0);
-      const svcNet = svcColTotal - expTotal;
-      const expectedTotal = state.units.reduce((s, u) => s + (u.serviceCharge || 0) + (u.parkingRent || 0) + (u.commercialRent || 0), 0);
-      const rate = expectedTotal > 0 ? Math.min(100, Math.round((colTotal / expectedTotal) * 100)) : 0;
+      const monthSet = new Set(info.activeMonths);
+      const activeCols = info.isAll ? state.collections : state.collections.filter(c => monthSet.has(c.month));
+      const activeExps = info.isAll ? state.expenses : state.expenses.filter(e => monthSet.has((e.date || '').slice(0, 7)));
+      const m = computePeriodMetrics(activeCols, activeExps);
 
-      document.getElementById('kpi-collected').textContent = CURR_FMT(colTotal);
-      document.getElementById('kpi-expenses').textContent = CURR_FMT(expTotal);
-      document.getElementById('kpi-balance').textContent = CURR_FMT(colTotal - expTotal);
-      const svcBalEl = document.getElementById('kpi-svc-balance');
-      if (svcBalEl) {
-        svcBalEl.textContent = CURR_FMT(svcNet);
-        svcBalEl.className = `text-2xl font-bold ${svcNet >= 0 ? 'text-sky-700' : 'text-rose-600'}`;
+      // Banner & badges
+      const bannerEl = document.getElementById('overall-summary-banner');
+      const titleEl = document.getElementById('overall-summary-title');
+      const rangeEl = document.getElementById('overall-summary-range');
+      const showBanner = info.isAll || info.isSingleYear || info.activeMonths.length > 1;
+      if (bannerEl) bannerEl.classList.toggle('hidden', !showBanner);
+      if (titleEl) {
+        titleEl.textContent = info.isAll
+          ? 'Overall Months Summary Active'
+          : (info.isSingleYear ? `Yearly Summary Active (${info.yearKeys[0]})` : `Multi-Month Summary Active (${info.activeMonths.length} months)`);
       }
-      const parkingRentEl = document.getElementById('kpi-parking-rent');
-      if (parkingRentEl) {
-        parkingRentEl.textContent = CURR_FMT(parkingRentTotal);
+      if (rangeEl) {
+        const sortedActive = info.activeMonths.slice().sort();
+        rangeEl.textContent = `Showing totals for ${sortedActive[0] || currentYM()} to ${sortedActive[sortedActive.length - 1] || currentYM()} (${info.activeMonths.length} mo).`;
       }
-      document.getElementById('kpi-rate').textContent = `${rate}%`;
 
-      const paidUnits = new Set(monthCols.map(c => c.unitCode));
+      document.getElementById('monthly-line-heading').textContent = info.isSingleMonth ? 'Monthly Summary' : (info.isSingleYear ? 'Yearly Summary' : 'Selected Periods Summary');
+      document.getElementById('monthly-line-badge').textContent = info.label;
+
+      const mSub = info.isAll ? `All months (${info.activeMonths.length} mo)` : info.label;
+      document.getElementById('kpi-m-collected-sub').textContent = mSub;
+      document.getElementById('kpi-m-expenses-sub').textContent = mSub;
+
+      // Custom KPI colors: Total Collected = Black, Expenses = Blue, Parking & Rent = Purple, Net/Svc = Red if negative / Green if positive
+      setSignedKpi(document.getElementById('kpi-m-collected'), m.collected, { fixedColor: 'text-slate-900' });
+      setSignedKpi(document.getElementById('kpi-m-expenses'), m.expenses, { fixedColor: 'text-blue-600' });
+      setSignedKpi(document.getElementById('kpi-m-balance'), m.balance);
+      setSignedKpi(document.getElementById('kpi-m-svc-balance'), m.svcNet);
+      setSignedKpi(document.getElementById('kpi-m-parking-rent'), m.parkingRent, { fixedColor: 'text-purple-700' });
+
+      // Collection Rate
+      const monthCount = Math.max(1, info.activeMonths.length);
+      const expectedTotal = state.units.reduce((s, u) => s + (u.serviceCharge || 0) + (u.parkingRent || 0) + (u.commercialRent || 0), 0) * monthCount;
+      const rate = expectedTotal > 0 ? Math.min(100, Math.round((m.collected / expectedTotal) * 100)) : 0;
+
+      const rateEl = document.getElementById('kpi-rate');
+      rateEl.textContent = `${rate}%`;
+      rateEl.className = `text-sm font-bold ${rate <= 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+
+      const paidUnits = new Set(activeCols.map(c => c.unitCode));
       const pendingCount = Math.max(0, state.units.length - paidUnits.size);
       document.getElementById('kpi-pending-flats').textContent = `${pendingCount} units pending`;
 
@@ -1883,9 +2175,9 @@
       document.getElementById('sms-notice-unit').innerHTML = opts;
 
       renderUnits();
-      renderCollectionsTable(monthCols, colTotal);
-      renderExpensesTable(monthExps, expTotal);
-      renderRecentDashboard(monthCols, monthExps);
+      renderCollectionsTable(activeCols, m.collected);
+      renderExpensesTable(activeExps, m.expenses);
+      renderRecentDashboard(activeCols, activeExps);
       renderUsers();
       renderCategoryDropdownsAndManager();
       renderAdminPasswordCard();
