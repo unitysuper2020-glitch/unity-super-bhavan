@@ -191,7 +191,7 @@
                   <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="calculator" class="w-4 h-4"></i></span>
                 </div>
                 <p id="kpi-m-svc-balance" class="text-2xl font-bold text-emerald-700">৳0</p>
-                <p class="text-xs text-slate-500 mt-1">Service Charge − Expenses</p>
+                <p class="text-xs text-slate-500 mt-1">Service Charge + Electricity Bill − Expenses</p>
               </div>
 
               <div class="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
@@ -1199,8 +1199,11 @@
     function computePeriodMetrics(cols, exps) {
       const collected = cols.reduce((s, c) => s + (Number(c.amount) || 0), 0);
       const expenses = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const svcCollected = cols
-        .filter(c => (c.category || '').toLowerCase() === 'monthly service charge')
+      const svcAndElecCollected = cols
+        .filter(c => {
+          const cat = (c.category || '').toLowerCase();
+          return cat === 'monthly service charge' || cat === 'electricity bill';
+        })
         .reduce((s, c) => s + (Number(c.amount) || 0), 0);
       const parkingRent = cols
         .filter(c => {
@@ -1212,7 +1215,7 @@
         collected,
         expenses,
         balance: collected - expenses,
-        svcNet: svcCollected - expenses,
+        svcNet: svcAndElecCollected - expenses,
         parkingRent
       };
     }
